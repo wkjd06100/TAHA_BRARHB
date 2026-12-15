@@ -1,0 +1,343 @@
+{
+  "generated_at": "2026-12-15 09:28:10",
+  "crs": "EPSG:32652",
+  "bounds": [
+    264000.0,
+    4031500.0,
+    266500.0,
+    4033500.0
+  ],
+  "epochs": [
+    {
+      "code": "20260121",
+      "date": "2026-01-21",
+      "label": "1월 (동계)",
+      "z_water": -0.336,
+      "z_cutoff": -0.216,
+      "dry_area_ha": 84.71,
+      "dem_cog": "cog/dem_dry_20260121.tif",
+      "hs_dem_cog": "cog/hillshade_dem_20260121.tif",
+      "hs_dsm_cog": "cog/hillshade_dsm_20260121.tif"
+    },
+    {
+      "code": "20260319",
+      "date": "2026-03-19",
+      "label": "3월 (춘계)",
+      "z_water": 2.613,
+      "z_cutoff": 2.733,
+      "dry_area_ha": 24.48,
+      "dem_cog": "cog/dem_dry_20260319.tif",
+      "hs_dem_cog": "cog/hillshade_dem_20260319.tif",
+      "hs_dsm_cog": "cog/hillshade_dsm_20260319.tif"
+    },
+    {
+      "code": "20260702",
+      "date": "2026-07-02",
+      "label": "7월 2일 (하계)",
+      "z_water": 0.748,
+      "z_cutoff": 0.868,
+      "dry_area_ha": 53.4,
+      "dem_cog": "cog/dem_dry_20260702.tif",
+      "hs_dem_cog": "cog/hillshade_dem_20260702.tif",
+      "hs_dsm_cog": "cog/hillshade_dsm_20260702.tif"
+    },
+    {
+      "code": "20260703",
+      "date": "2026-07-03",
+      "label": "7월 3일 (하계)",
+      "z_water": -1.346,
+      "z_cutoff": -1.226,
+      "dry_area_ha": 93.99,
+      "dem_cog": "cog/dem_dry_20260703.tif",
+      "hs_dem_cog": "cog/hillshade_dem_20260703.tif",
+      "hs_dsm_cog": "cog/hillshade_dsm_20260703.tif"
+    },
+    {
+      "code": "20261126",
+      "date": "2026-11-26",
+      "label": "11월 (추계)",
+      "z_water": -1.977,
+      "z_cutoff": -1.857,
+      "dry_area_ha": 125.79,
+      "dem_cog": "cog/dem_dry_20261126.tif",
+      "hs_dem_cog": "cog/hillshade_dem_20261126.tif",
+      "hs_dsm_cog": "cog/hillshade_dsm_20261126.tif"
+    }
+  ],
+  "dods": [
+    {
+      "id": "20260121_20261126",
+      "t1": "20260121",
+      "t2": "20261126",
+      "label": "연간 종합 (1월 → 11월)",
+      "file": "cog/dod_20260121_20261126.tif",
+      "mutual_dry_ha": 84.21,
+      "size_mb": 14.05
+    },
+    {
+      "id": "20260121_20260319",
+      "t1": "20260121",
+      "t2": "20260319",
+      "label": "동계 → 춘계 (1월 → 3월)",
+      "file": "cog/dod_20260121_20260319.tif",
+      "mutual_dry_ha": 24.36,
+      "size_mb": 4.51
+    },
+    {
+      "id": "20260121_20260703",
+      "t1": "20260121",
+      "t2": "20260703",
+      "label": "상반기 누적 (1월 → 7월 3일)",
+      "file": "cog/dod_20260121_20260703.tif",
+      "mutual_dry_ha": 70.97,
+      "size_mb": 12.32
+    },
+    {
+      "id": "20260319_20260703",
+      "t1": "20260319",
+      "t2": "20260703",
+      "label": "춘계 → 하계 (3월 → 7월 3일)",
+      "file": "cog/dod_20260319_20260703.tif",
+      "mutual_dry_ha": 17.31,
+      "size_mb": 3.43
+    },
+    {
+      "id": "20260703_20261126",
+      "t1": "20260703",
+      "t2": "20261126",
+      "label": "하계 → 추계 (7월 3일 → 11월)",
+      "file": "cog/dod_20260703_20261126.tif",
+      "mutual_dry_ha": 93.46,
+      "size_mb": 15.85
+    }
+  ],
+  "figures": [
+    {
+      "name": "01_DEM_WaterFree_20260121_300dpi.png",
+      "path": "figures/01_DEM_WaterFree_20260121_300dpi.png",
+      "size_mb": 1.42
+    },
+    {
+      "name": "01_DEM_WaterFree_20260319_300dpi.png",
+      "path": "figures/01_DEM_WaterFree_20260319_300dpi.png",
+      "size_mb": 1.28
+    },
+    {
+      "name": "01_DEM_WaterFree_20260702_300dpi.png",
+      "path": "figures/01_DEM_WaterFree_20260702_300dpi.png",
+      "size_mb": 1.16
+    },
+    {
+      "name": "01_DEM_WaterFree_20260703_300dpi.png",
+      "path": "figures/01_DEM_WaterFree_20260703_300dpi.png",
+      "size_mb": 1.39
+    },
+    {
+      "name": "01_DEM_WaterFree_20261126_300dpi.png",
+      "path": "figures/01_DEM_WaterFree_20261126_300dpi.png",
+      "size_mb": 1.51
+    },
+    {
+      "name": "02_DoD_WaterFree_20260121_vs_20260319_300dpi.png",
+      "path": "figures/02_DoD_WaterFree_20260121_vs_20260319_300dpi.png",
+      "size_mb": 1.43
+    },
+    {
+      "name": "02_DoD_WaterFree_20260121_vs_20260703_300dpi.png",
+      "path": "figures/02_DoD_WaterFree_20260121_vs_20260703_300dpi.png",
+      "size_mb": 1.89
+    },
+    {
+      "name": "02_DoD_WaterFree_20260121_vs_20261126_300dpi.png",
+      "path": "figures/02_DoD_WaterFree_20260121_vs_20261126_300dpi.png",
+      "size_mb": 2.18
+    },
+    {
+      "name": "02_DoD_WaterFree_20260319_vs_20260703_300dpi.png",
+      "path": "figures/02_DoD_WaterFree_20260319_vs_20260703_300dpi.png",
+      "size_mb": 1.26
+    },
+    {
+      "name": "02_DoD_WaterFree_20260703_vs_20261126_300dpi.png",
+      "path": "figures/02_DoD_WaterFree_20260703_vs_20261126_300dpi.png",
+      "size_mb": 2.31
+    },
+    {
+      "name": "03_Coastal_Dune_Profiles_AllEpochs_300dpi.png",
+      "path": "figures/03_Coastal_Dune_Profiles_AllEpochs_300dpi.png",
+      "size_mb": 0.69
+    }
+  ],
+  "pairwise_dune": {
+    "20260121_to_20260319": {
+      "zone_name": "전면 사구대 (Coastal Fore-dune)",
+      "area_m2": 79865.5,
+      "area_ha": 7.9866,
+      "mean_dz_m": 0.0024,
+      "median_dz_m": 0.0006,
+      "std_dz_m": 0.0492,
+      "p10_dz_m": -0.0328,
+      "p90_dz_m": 0.0305,
+      "dep_vol_m3": 469.24,
+      "ero_vol_m3": 231.01,
+      "net_vol_m3": 238.24,
+      "net_vol_raw_m3": 191.43,
+      "dep_area_ha": 0.3014,
+      "ero_area_ha": 0.251,
+      "stable_area_ha": 7.4342
+    },
+    "20260121_to_20260702": {
+      "zone_name": "전면 사구대 (Coastal Fore-dune)",
+      "area_m2": 78690.5,
+      "area_ha": 7.869,
+      "mean_dz_m": 0.0212,
+      "median_dz_m": 0.0045,
+      "std_dz_m": 0.0946,
+      "p10_dz_m": -0.0305,
+      "p90_dz_m": 0.0822,
+      "dep_vol_m3": 2018.38,
+      "ero_vol_m3": 433.11,
+      "net_vol_m3": 1585.27,
+      "net_vol_raw_m3": 1671.68,
+      "dep_area_ha": 1.2266,
+      "ero_area_ha": 0.363,
+      "stable_area_ha": 6.2795
+    },
+    "20260121_to_20260703": {
+      "zone_name": "전면 사구대 (Coastal Fore-dune)",
+      "area_m2": 59679.0,
+      "area_ha": 5.9679,
+      "mean_dz_m": 0.0516,
+      "median_dz_m": 0.0339,
+      "std_dz_m": 0.1047,
+      "p10_dz_m": -0.0269,
+      "p90_dz_m": 0.1406,
+      "dep_vol_m3": 3162.94,
+      "ero_vol_m3": 335.57,
+      "net_vol_m3": 2827.38,
+      "net_vol_raw_m3": 3080.52,
+      "dep_area_ha": 2.4196,
+      "ero_area_ha": 0.2964,
+      "stable_area_ha": 3.252
+    },
+    "20260121_to_20261126": {
+      "zone_name": "전면 사구대 (Coastal Fore-dune)",
+      "area_m2": 80359.25,
+      "area_ha": 8.0359,
+      "mean_dz_m": 0.0259,
+      "median_dz_m": 0.036,
+      "std_dz_m": 0.1349,
+      "p10_dz_m": -0.0327,
+      "p90_dz_m": 0.1119,
+      "dep_vol_m3": 3012.35,
+      "ero_vol_m3": 1993.11,
+      "net_vol_m3": 1019.25,
+      "net_vol_raw_m3": 2081.74,
+      "dep_area_ha": 2.6729,
+      "ero_area_ha": 0.6966,
+      "stable_area_ha": 4.6664
+    },
+    "20260319_to_20260702": {
+      "zone_name": "전면 사구대 (Coastal Fore-dune)",
+      "area_m2": 78187.25,
+      "area_ha": 7.8187,
+      "mean_dz_m": 0.0187,
+      "median_dz_m": 0.0072,
+      "std_dz_m": 0.0865,
+      "p10_dz_m": -0.0392,
+      "p90_dz_m": 0.0876,
+      "dep_vol_m3": 1864.41,
+      "ero_vol_m3": 579.92,
+      "net_vol_m3": 1284.49,
+      "net_vol_raw_m3": 1459.52,
+      "dep_area_ha": 1.3665,
+      "ero_area_ha": 0.5629,
+      "stable_area_ha": 5.8893
+    },
+    "20260319_to_20260703": {
+      "zone_name": "전면 사구대 (Coastal Fore-dune)",
+      "area_m2": 59180.5,
+      "area_ha": 5.9181,
+      "mean_dz_m": 0.0532,
+      "median_dz_m": 0.0413,
+      "std_dz_m": 0.0921,
+      "p10_dz_m": -0.0161,
+      "p90_dz_m": 0.1394,
+      "dep_vol_m3": 3021.75,
+      "ero_vol_m3": 284.05,
+      "net_vol_m3": 2737.7,
+      "net_vol_raw_m3": 3148.95,
+      "dep_area_ha": 2.6208,
+      "ero_area_ha": 0.2209,
+      "stable_area_ha": 3.0763
+    },
+    "20260319_to_20261126": {
+      "zone_name": "전면 사구대 (Coastal Fore-dune)",
+      "area_m2": 79831.25,
+      "area_ha": 7.9831,
+      "mean_dz_m": 0.0234,
+      "median_dz_m": 0.0346,
+      "std_dz_m": 0.1398,
+      "p10_dz_m": -0.0386,
+      "p90_dz_m": 0.1156,
+      "dep_vol_m3": 2935.72,
+      "ero_vol_m3": 2153.13,
+      "net_vol_m3": 782.59,
+      "net_vol_raw_m3": 1864.56,
+      "dep_area_ha": 2.5442,
+      "ero_area_ha": 0.7268,
+      "stable_area_ha": 4.7122
+    },
+    "20260702_to_20260703": {
+      "zone_name": "전면 사구대 (Coastal Fore-dune)",
+      "area_m2": 58181.75,
+      "area_ha": 5.8182,
+      "mean_dz_m": 0.0197,
+      "median_dz_m": 0.0178,
+      "std_dz_m": 0.0747,
+      "p10_dz_m": -0.0451,
+      "p90_dz_m": 0.091,
+      "dep_vol_m3": 1378.13,
+      "ero_vol_m3": 554.06,
+      "net_vol_m3": 824.07,
+      "net_vol_raw_m3": 1145.29,
+      "dep_area_ha": 1.4649,
+      "ero_area_ha": 0.5149,
+      "stable_area_ha": 3.8384
+    },
+    "20260702_to_20261126": {
+      "zone_name": "전면 사구대 (Coastal Fore-dune)",
+      "area_m2": 78691.25,
+      "area_ha": 7.8691,
+      "mean_dz_m": 0.0046,
+      "median_dz_m": 0.0305,
+      "std_dz_m": 0.1544,
+      "p10_dz_m": -0.1056,
+      "p90_dz_m": 0.1014,
+      "dep_vol_m3": 2445.6,
+      "ero_vol_m3": 3012.96,
+      "net_vol_m3": -567.36,
+      "net_vol_raw_m3": 361.75,
+      "dep_area_ha": 2.147,
+      "ero_area_ha": 1.0973,
+      "stable_area_ha": 4.6248
+    },
+    "20260703_to_20261126": {
+      "zone_name": "전면 사구대 (Coastal Fore-dune)",
+      "area_m2": 59682.25,
+      "area_ha": 5.9682,
+      "mean_dz_m": -0.0264,
+      "median_dz_m": -0.0045,
+      "std_dz_m": 0.1702,
+      "p10_dz_m": -0.1577,
+      "p90_dz_m": 0.1077,
+      "dep_vol_m3": 1729.75,
+      "ero_vol_m3": 3327.63,
+      "net_vol_m3": -1597.88,
+      "net_vol_raw_m3": -1574.73,
+      "dep_area_ha": 1.1441,
+      "ero_area_ha": 1.6796,
+      "stable_area_ha": 3.1446
+    }
+  }
+}
