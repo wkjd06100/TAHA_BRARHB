@@ -3,13 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>태안해안 바람아래해변 0.5m COG 시계열 지형 뷰어 (2026)</title>
+  <title>태안해안 바람아래해변 0.5m 라이다 · 12.5cm 15밴드 다분광 COG 통합 뷰어 (2026)</title>
 
-  <!-- 1. GeoTIFF 전역 라이브러리 (HTTP Range Request 스트리밍) -->
   <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
-  <!-- 2. Proj4js 좌표계 정의 라이브러리 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
-  <!-- 3. OpenLayers 8.2 공식 UMD 번들 및 스타일 -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css">
   <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
 
@@ -18,349 +15,204 @@
     html, body {
       width: 100%; height: 100%; overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Pretendard", sans-serif;
-      background-color: #0b1120;
-      color: #0f172a;
-      user-select: none;
+      background-color: #0b1120; color: #0f172a; user-select: none;
     }
-
-    .map-container {
-      width: 100%; height: 100%;
-      position: absolute; top: 0; left: 0;
-    }
+    .map-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
     #map-base { z-index: 1; }
     #map-top { z-index: 2; pointer-events: none; }
 
-    /* 플로팅 컨트롤 패널 (좌측 상단) */
     .control-panel {
       position: absolute; top: 14px; left: 14px; z-index: 1000;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      padding: 13px 15px;
-      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      padding: 13px 15px; border-radius: 14px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
       border: 1px solid rgba(255, 255, 255, 0.92);
-      width: 356px;
-      max-width: calc(100vw - 28px);
-      max-height: calc(100vh - 28px);
-      display: flex;
-      flex-direction: column;
-      transition: all 0.25s ease;
+      width: 372px; max-width: calc(100vw - 28px); max-height: calc(100vh - 28px);
+      display: flex; flex-direction: column; transition: all 0.25s ease;
     }
-    .panel-header {
-      display: flex; align-items: center; justify-content: space-between;
-      cursor: pointer; gap: 8px;
-    }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 8px; }
     .panel-title-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .panel-title { font-size: 14.5px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+    .panel-title { font-size: 14px; font-weight: 800; color: #0f172a; white-space: nowrap; }
     .badge {
-      font-size: 10px; font-weight: 800;
-      background: #0284c7; color: #ffffff;
+      font-size: 10px; font-weight: 800; background: #0284c7; color: #ffffff;
       padding: 2px 7px; border-radius: 10px; white-space: nowrap;
     }
     .btn-toggle {
-      background: #f1f5f9; border: 1px solid #cbd5e1;
-      width: 26px; height: 26px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 11px; color: #475569; flex-shrink: 0;
-      transition: all 0.2s ease;
+      background: #f1f5f9; border: 1px solid #cbd5e1; width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      font-size: 11px; color: #475569; flex-shrink: 0; transition: all 0.2s ease;
     }
-    .btn-toggle:hover { background: #e2e8f0; color: #0f172a; }
-
     .panel-body {
-      overflow-y: auto;
-      margin-top: 9px;
-      padding-right: 2px;
-      transition: max-height 0.3s ease, opacity 0.25s ease, margin-top 0.25s ease;
-      max-height: calc(100vh - 96px);
-      opacity: 1;
+      overflow-y: auto; margin-top: 8px; padding-right: 2px;
+      max-height: calc(100vh - 96px); opacity: 1; transition: all 0.25s ease;
     }
-    .control-panel.collapsed .panel-body {
-      max-height: 0; opacity: 0; margin-top: 0; overflow: hidden; pointer-events: none;
-    }
-    .control-panel.collapsed .btn-toggle {
-      transform: rotate(180deg);
-      background: #0284c7; color: #ffffff; border-color: #0284c7;
-    }
+    .control-panel.collapsed .panel-body { max-height: 0; opacity: 0; margin-top: 0; overflow: hidden; pointer-events: none; }
+    .control-panel.collapsed .btn-toggle { transform: rotate(180deg); background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    .panel-sub { font-size: 10.8px; color: #64748b; line-height: 1.4; margin-bottom: 8px; }
 
-    .panel-sub {
-      font-size: 11px; color: #64748b; line-height: 1.4; margin-bottom: 8px;
-    }
-
-    /* 상단 보고서/도면 바로가기 배너 버튼 */
-    .quick-nav {
-      display: grid; grid-template-columns: 1.25fr 1fr; gap: 6px; margin-bottom: 9px;
-    }
+    .quick-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 6px; }
     .btn-nav {
-      text-decoration: none;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      padding: 7px 8px; border-radius: 8px;
-      font-size: 11.5px; font-weight: 800;
-      cursor: pointer; border: 1px solid transparent; transition: all 0.18s;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 6.5px 7px; border-radius: 8px; font-size: 11px; font-weight: 800;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.16s;
     }
-    .btn-nav-report {
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      color: #ffffff; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.3);
-    }
-    .btn-nav-report:hover { filter: brightness(1.08); }
+    .btn-nav-lidar { background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; }
+    .btn-nav-ms { background: linear-gradient(135deg, #059669, #047857); color: #ffffff; }
     .btn-nav-gallery {
-      background: #f0fdf4; color: #047857; border-color: #86efac;
+      grid-column: span 2; background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; padding: 6px 8px;
     }
-    .btn-nav-gallery:hover { background: #dcfce7; }
+    .btn-nav:hover { filter: brightness(1.06); }
 
-    .section-divider { height: 1px; background: #e2e8f0; margin: 8px 0; }
+    .section-divider { height: 1px; background: #e2e8f0; margin: 7px 0; }
     .section-label {
-      font-size: 11.5px; font-weight: 700; color: #334155;
-      margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 800; color: #334155; margin-bottom: 4px;
+      display: flex; justify-content: space-between; align-items: center;
     }
-    .section-tag { color: #0284c7; font-size: 10.5px; font-weight: 700; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 7px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 7px; }
-
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 6px; }
     .btn-seg {
-      border: 1px solid #cbd5e1; background: #f8fafc;
-      padding: 6.5px 4px; border-radius: 7px;
-      font-size: 11px; font-weight: 700; color: #475569;
-      cursor: pointer; text-align: center; transition: all 0.15s;
+      border: 1px solid #cbd5e1; background: #f8fafc; padding: 6px 3px; border-radius: 7px;
+      font-size: 10.8px; font-weight: 700; color: #475569; cursor: pointer; text-align: center;
     }
-    .btn-seg:hover { border-color: #94a3b8; color: #0f172a; }
-    .btn-seg.active {
-      background: #0284c7; color: #ffffff; border-color: #0284c7;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+    .btn-seg.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    .btn-seg.dark-active.active { background: #0f172a; border-color: #0f172a; }
+    .btn-preset-chip {
+      border: 1px solid #bae6fd; background: #f0f9ff; color: #0369a1;
+      padding: 5px 4px; border-radius: 7px; font-size: 10.2px; font-weight: 800; cursor: pointer; text-align: center;
     }
-    .btn-seg.dark-active.active {
-      background: #0f172a; border-color: #0f172a;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
-    }
+    .btn-preset-chip:hover { background: #e0f2fe; }
 
-    .select-row {
-      display: flex; flex-direction: column; gap: 6px; margin-bottom: 7px;
+    .side-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px;
+      padding: 7px 9px; margin-bottom: 6px;
     }
-    .select-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 11px; font-weight: 700; color: #334155;
+    .side-box-title {
+      font-size: 11px; font-weight: 800; color: #0284c7; margin-bottom: 5px;
+      display: flex; justify-content: space-between; align-items: center;
     }
-    .select-item span { white-space: nowrap; min-width: 72px; }
+    .side-box.right .side-box-title { color: #059669; }
+    .side-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 5px; }
     select {
-      flex: 1; background: #f8fafc; color: #0f172a;
-      border: 1px solid #cbd5e1; border-radius: 7px;
-      padding: 5.5px 8px; font-size: 11.5px; font-weight: 700;
-      font-family: inherit; outline: none; cursor: pointer;
+      width: 100%; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1;
+      border-radius: 6px; padding: 5px 6px; font-size: 11px; font-weight: 700; font-family: inherit;
     }
-    select:focus { border-color: #0284c7; }
 
-    .slider-header {
-      display: flex; justify-content: space-between;
-      font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px;
-    }
+    .slider-header { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 3px; }
     .slider-val { color: #0284c7; font-weight: 800; }
-    input[type="range"] {
-      -webkit-appearance: none; width: 100%; height: 6px;
-      border-radius: 3px; background: #e2e8f0; outline: none; margin-bottom: 6px;
-    }
+    input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 3px; background: #e2e8f0; outline: none; margin-bottom: 5px; }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
-      background: #0284c7; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: #0284c7; cursor: pointer;
     }
-
-    .meta-pill {
-      background: #f1f5f9; border: 1px solid #e2e8f0;
-      border-radius: 8px; padding: 6px 9px;
-      font-size: 10.8px; color: #334155; line-height: 1.45; margin-bottom: 7px;
-    }
-    .meta-pill strong { color: #0f172a; }
-
     .btn-action {
-      width: 100%; background: #0f172a; color: #ffffff;
-      border: none; padding: 8px 0; border-radius: 8px;
-      font-size: 11.5px; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      transition: background 0.18s;
+      width: 100%; background: #0f172a; color: #ffffff; border: none; padding: 7.5px 0;
+      border-radius: 8px; font-size: 11.2px; font-weight: 700; cursor: pointer; margin-top: 2px;
     }
-    .btn-action:hover { background: #1e293b; }
 
-    /* OpenLayers 줌 컨트롤 */
     .ol-zoom {
-      top: 14px; right: 14px; left: auto;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      padding: 4px; border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      display: flex; flex-direction: column; gap: 4px; z-index: 1000;
+      top: 14px; right: 14px; left: auto; background: rgba(255,255,255,0.94); padding: 4px;
+      border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 4px; z-index: 1000;
     }
     .ol-zoom button {
-      background: #f8fafc; color: #0f172a; font-size: 16px; font-weight: 800;
-      width: 34px; height: 34px; border-radius: 8px; border: 1px solid #e2e8f0;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      margin: 0 !important; outline: none; transition: all 0.15s;
+      background: #f8fafc; color: #0f172a; font-size: 16px; font-weight: 800; width: 34px; height: 34px;
+      border-radius: 8px; border: 1px solid #e2e8f0; cursor: pointer; margin: 0 !important;
     }
-    .ol-zoom button:hover { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    .ol-zoom button:hover { background: #0284c7; color: #ffffff; }
 
-    /* 우측 하단 실시간 축척 + 좌표 + 픽셀 고도/변화량 위젯 */
     .inspector-widget {
       position: absolute; bottom: 14px; right: 14px; z-index: 1000;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(12px);
-      padding: 8px 13px; border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(12px);
+      padding: 8px 13px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
       display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-      font-size: 11.5px; color: #f8fafc;
-      pointer-events: none;
+      font-size: 11.5px; color: #f8fafc; pointer-events: none;
     }
     .ins-item { display: flex; align-items: center; gap: 5px; }
     .ins-lbl { color: #94a3b8; font-weight: 600; font-size: 10.5px; }
     .ins-val { color: #38bdf8; font-weight: 800; font-variant-numeric: tabular-nums; }
     .ins-val.emerald { color: #34d399; }
-    .ins-val.amber { color: #fbbf24; }
-    .ins-div { width: 1px; height: 13px; background: rgba(255, 255, 255, 0.22); }
+    .ins-div { width: 1px; height: 13px; background: rgba(255,255,255,0.22); }
 
-    /* 좌측 하단 동적 범례 위젯 */
     .legend-widget {
       position: absolute; bottom: 14px; left: 14px; z-index: 900;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(10px);
-      padding: 9px 12px; border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #f8fafc; font-size: 11px;
-      min-width: 240px; display: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
-      pointer-events: none;
+      background: rgba(15,23,42,0.92); padding: 9px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18); color: #f8fafc; font-size: 11px;
+      min-width: 240px; display: none; pointer-events: none;
     }
-    .legend-title { font-weight: 700; margin-bottom: 5px; font-size: 11px; color: #e2e8f0; }
+    .legend-title { font-weight: 700; margin-bottom: 5px; font-size: 11px; }
     .legend-bar { height: 10px; border-radius: 5px; width: 100%; margin-bottom: 4px; }
-    .legend-ticks {
-      display: flex; justify-content: space-between;
-      font-size: 10px; color: #cbd5e1; font-variant-numeric: tabular-nums;
-    }
+    .legend-ticks { display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; }
 
-    /* 스와이프 분할 오버레이 */
-    #swipe-overlay {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      pointer-events: none; z-index: 500; display: none;
-    }
+    #swipe-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 500; display: none; }
     #swipe-line-v {
-      position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
-      background: #38bdf8;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85), 0 0 4px #ffffff;
-      cursor: ew-resize; pointer-events: auto; transform: translateX(-50%);
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #38bdf8;
+      box-shadow: 0 0 12px rgba(56,189,248,0.85), 0 0 4px #ffffff; cursor: ew-resize; pointer-events: auto; transform: translateX(-50%);
+    }
+    #swipe-line-h {
+      position: absolute; left: 0; right: 0; top: 50%; height: 3px; background: #38bdf8;
+      box-shadow: 0 0 12px rgba(56,189,248,0.85), 0 0 4px #ffffff; cursor: ns-resize; pointer-events: auto; transform: translateY(-50%); display: none;
     }
     #swipe-handle-v, #swipe-handle-h {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 40px; height: 40px; border-radius: 50%;
-      background: #0f172a; border: 2.5px solid #38bdf8;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.55), 0 0 10px rgba(56, 189, 248, 0.65);
-      display: flex; align-items: center; justify-content: center;
-      color: #ffffff; font-size: 14px; font-weight: 800;
+      width: 40px; height: 40px; border-radius: 50%; background: #0f172a; border: 2.5px solid #38bdf8;
+      display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 14px; font-weight: 800;
     }
-    #swipe-handle-v { cursor: ew-resize; }
-    #swipe-line-h {
-      position: absolute; left: 0; right: 0; top: 50%; height: 3px;
-      background: #38bdf8;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85), 0 0 4px #ffffff;
-      cursor: ns-resize; pointer-events: auto; transform: translateY(-50%);
-      display: none;
-    }
-    #swipe-handle-h { cursor: ns-resize; }
-
     .swipe-label {
-      position: absolute;
-      background: rgba(15, 23, 42, 0.9); color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      padding: 5px 10px; border-radius: 8px;
-      font-size: 11px; font-weight: 800;
-      backdrop-filter: blur(6px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
-      pointer-events: none; z-index: 501;
+      position: absolute; background: rgba(15,23,42,0.92); color: #38bdf8;
+      border: 1px solid rgba(56,189,248,0.55); padding: 5px 10px; border-radius: 8px;
+      font-size: 11px; font-weight: 800; pointer-events: none; z-index: 501; white-space: nowrap;
     }
     #label-left { top: 14px; left: 50%; transform: translateX(calc(-100% - 14px)); }
-    #label-right { top: 14px; left: 50%; transform: translateX(14px); }
+    #label-right { top: 14px; left: 50%; transform: translateX(14px); color: #34d399; border-color: rgba(52,211,153,0.55); }
     #label-top { top: 14px; left: 50%; transform: translateX(-50%); display: none; }
-    #label-bottom { bottom: 60px; left: 50%; transform: translateX(-50%); display: none; }
+    #label-bottom { bottom: 60px; left: 50%; transform: translateX(-50%); display: none; color: #34d399; }
 
-    /* 로딩 오버레이 */
     #loader {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      z-index: 2000; background: rgba(15, 23, 42, 0.94); color: #ffffff;
-      padding: 18px 26px; border-radius: 14px;
-      font-size: 13px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      pointer-events: none;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2000;
+      background: rgba(15,23,42,0.94); color: #ffffff; padding: 18px 26px; border-radius: 14px;
+      font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none;
     }
-    .spinner {
-      width: 30px; height: 30px;
-      border: 3.5px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #38bdf8; border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
+    .spinner { width: 30px; height: 30px; border: 3.5px solid rgba(255,255,255,0.25); border-top-color: #38bdf8; border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* 300-DPI 도면 갤러리 모달 */
+    /* 300-DPI 통합 도면 갤러리 모달 */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 3000;
-      background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(6px);
+      position: fixed; inset: 0; z-index: 3000; background: rgba(2,6,23,0.82); backdrop-filter: blur(6px);
       display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: #0f172a; color: #f8fafc;
-      border: 1px solid #334155; border-radius: 14px;
-      width: min(1160px, 96vw); max-height: 90vh;
-      display: flex; flex-direction: column; overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 14px;
+      width: min(1180px, 96vw); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
     }
     .modal-head {
-      padding: 14px 18px; border-bottom: 1px solid #1e293b;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 18px; border-bottom: 1px solid #1e293b;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .modal-head h2 { font-size: 15px; font-weight: 800; }
+    .modal-tabs { display: flex; gap: 6px; }
+    .modal-tab {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      border-radius: 7px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .modal-tab.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
     .modal-close {
       background: #1e293b; color: #e2e8f0; border: 1px solid #475569;
       border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .modal-close:hover { background: #334155; }
     .gallery-grid {
       padding: 16px; overflow-y: auto; align-content: start;
       display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px;
     }
-    .fig-card {
-      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
-      overflow: hidden; display: flex; flex-direction: column;
-    }
-    .fig-card img {
-      width: 100%; aspect-ratio: 16 / 10; object-fit: cover; flex-shrink: 0;
-      background: #0b1120; cursor: pointer; display: block;
-    }
-    .fig-foot {
-      padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 11.5px; min-height: 40px; flex-shrink: 0;
-    }
+    .fig-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .fig-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; flex-shrink: 0; background: #0b1120; cursor: pointer; display: block; }
+    .fig-foot { padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; min-height: 40px; flex-shrink: 0; }
     .fig-name { font-weight: 700; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fig-dl {
-      text-decoration: none; background: #0284c7; color: #ffffff;
-      padding: 4px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; flex-shrink: 0;
-    }
-    .fig-dl:hover { background: #0369a1; }
-
-    @media (max-width: 640px) {
-      .control-panel { top: 10px; left: 10px; width: calc(100vw - 20px); padding: 11px 13px; }
-      .ol-zoom { top: auto; bottom: 72px; right: 12px; }
-      .inspector-widget { bottom: 10px; right: 10px; left: 10px; font-size: 10.5px; padding: 6px 10px; }
-      .legend-widget { bottom: 68px; left: 10px; min-width: 185px; }
-      #label-left, #label-right { top: auto; bottom: 66px; }
-    }
+    .fig-dl { text-decoration: none; background: #0284c7; color: #ffffff; padding: 4px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; flex-shrink: 0; }
   </style>
 </head>
 <body>
 
-  <!-- 1:1 카메라 동기화 듀얼 맵 컨테이너 -->
   <div id="map-base" class="map-container"></div>
   <div id="map-top" class="map-container"></div>
 
-  <!-- 스와이프 분할 비교 오버레이 -->
   <div id="swipe-overlay">
     <div id="swipe-line-v"><div id="swipe-handle-v">↔</div></div>
     <div id="swipe-line-h"><div id="swipe-handle-h">↕</div></div>
@@ -370,111 +222,87 @@
     <div id="label-bottom" class="swipe-label">하단</div>
   </div>
 
-  <!-- 좌측 하단 동적 컬러 범례 -->
   <div class="legend-widget" id="legend-widget">
-    <div class="legend-title" id="legend-title">해발고도 (m, KNGeoid24)</div>
+    <div class="legend-title" id="legend-title">범례</div>
     <div class="legend-bar" id="legend-bar"></div>
     <div class="legend-ticks" id="legend-ticks"></div>
   </div>
 
-  <!-- 우측 하단 실시간 축척 · 좌표 · 지형 수치 위젯 -->
-  <div class="inspector-widget" id="inspector-widget">
-    <div class="ins-item">
-      <span class="ins-lbl">축척</span>
-      <span class="ins-val" id="scale-ratio">1:3,500</span>
-    </div>
+  <div class="inspector-widget">
+    <div class="ins-item"><span class="ins-lbl">축척</span><span class="ins-val" id="scale-ratio">1:3,500</span></div>
     <div class="ins-div"></div>
-    <div class="ins-item">
-      <span class="ins-lbl">UTM-52N</span>
-      <span class="ins-val" id="coord-readout">-</span>
-    </div>
+    <div class="ins-item"><span class="ins-lbl">UTM-52N</span><span class="ins-val" id="coord-readout">-</span></div>
     <div class="ins-div" id="val-div" style="display:none;"></div>
     <div class="ins-item" id="val-wrap" style="display:none;">
-      <span class="ins-lbl" id="val-label">고도</span>
+      <span class="ins-lbl" id="val-label">수치</span>
       <span class="ins-val emerald" id="val-readout">-</span>
     </div>
   </div>
 
-  <!-- 초기 로딩 스피너 -->
   <div id="loader">
     <div class="spinner"></div>
-    <div id="loader-text">0.5m COG 지형 타일 스트리밍 연결 중...</div>
+    <div id="loader-text">초정밀 라이다 · 15밴드 다분광 COG 스트리밍 연결 중...</div>
   </div>
 
-  <!-- 접이식 컨트롤 대시보드 -->
   <div class="control-panel" id="control-panel">
-    <div class="panel-header" id="panel-toggle-header" title="메뉴 접기/펼치기">
+    <div class="panel-header" id="panel-toggle-header">
       <div class="panel-title-wrap">
-        <span class="panel-title">🏖️ 바람아래해변 0.5m COG</span>
-        <span class="badge" id="badge-mode">DEM 음영</span>
+        <span class="panel-title">🏖️ 바람아래해변 통합 COG 뷰어</span>
+        <span class="badge" id="badge-mode">라이다+다분광</span>
       </div>
-      <button class="btn-toggle" id="btn-toggle" aria-label="메뉴 접기">▲</button>
+      <button class="btn-toggle" id="btn-toggle" type="button">▲</button>
     </div>
 
     <div class="panel-body">
-      <div class="panel-sub">
-        KGD2002 / UTM-52N (EPSG:32652) · KNGeoid24 · 조석 수역 배제 무수역 COG
-      </div>
+      <div class="panel-sub">KGD2002 / EPSG:32652 · 0.5m 라이다(5시기) + 12.5cm/20cm 15밴드 다분광(11월)</div>
 
-      <!-- 보고서 & 300-DPI 도면 바로가기 -->
       <div class="quick-nav">
-        <a class="btn-nav btn-nav-report" href="./report.html">📊 사구 변화 보고서 (PPT)</a>
-        <button class="btn-nav btn-nav-gallery" id="btn-open-gallery" type="button">🖼️ 300-DPI 도면</button>
+        <a class="btn-nav btn-nav-lidar" href="./report.html">📊 시계열 사구 보고서</a>
+        <a class="btn-nav btn-nav-ms" href="./ms_report.html">🌿 15밴드 다분광 보고서</a>
+        <button class="btn-nav btn-nav-gallery" id="btn-open-gallery" type="button">🖼️ 300-DPI 발표용 고해상도 도면 갤러리 (총 20장)</button>
       </div>
 
-      <!-- 1. 레이어 종류 -->
-      <div class="section-label">
-        <span>지형 레이어 선택</span>
-        <span class="section-tag" id="layer-tag">0.5m 무수역 DEM 음영</span>
-      </div>
-      <div class="grid-2">
-        <button class="btn-seg active" data-lmode="hs_dem">DEM 음영기복</button>
-        <button class="btn-seg" data-lmode="hs_dsm">DSM 음영기복</button>
-        <button class="btn-seg" data-lmode="dem">무수역 DEM 고도</button>
-        <button class="btn-seg" data-lmode="dod">변화탐지 (DoD)</button>
+      <div class="section-label"><span>추천 교차 비교 프리셋</span></div>
+      <div class="grid-3">
+        <button class="btn-preset-chip" type="button" onclick="applyPreset('ms_vs_lidar')">🌿 RGB ↔ 음영</button>
+        <button class="btn-preset-chip" type="button" onclick="applyPreset('osavi_vs_dod')">📈 식생 ↔ DoD</button>
+        <button class="btn-preset-chip" type="button" onclick="applyPreset('jan_vs_nov')">⏳ 1월 ↔ 11월</button>
       </div>
 
-      <!-- 2. 비교 방식 -->
-      <div class="section-label">
-        <span>비교 방식</span>
-      </div>
+      <div class="section-label"><span>비교 방식</span></div>
       <div class="grid-3">
         <button class="btn-seg" data-vmode="single">단독 보기</button>
         <button class="btn-seg active" data-vmode="v-split">좌우 분할</button>
         <button class="btn-seg" data-vmode="h-split">상하 분할</button>
       </div>
 
-      <!-- 3. 시기 / 변화기간 선택 -->
-      <div id="epoch-controls" class="select-row">
-        <div class="select-item">
-          <span id="lbl-top-select">좌측(상단)</span>
-          <select id="sel-top-epoch"></select>
-        </div>
-        <div class="select-item" id="row-base-select">
-          <span id="lbl-base-select">우측(하단)</span>
-          <select id="sel-base-epoch"></select>
+      <!-- 좌측(상단) 독립 레이어 선택 -->
+      <div class="side-box left">
+        <div class="side-box-title"><span id="title-side-top">👈 좌측 (상단) 레이어</span></div>
+        <div class="side-row">
+          <select id="sel-top-cat"></select>
+          <select id="sel-top-item"></select>
         </div>
       </div>
 
-      <div id="dod-controls" class="select-row" style="display:none;">
-        <div class="select-item">
-          <span>비교 기간</span>
-          <select id="sel-dod-pair"></select>
+      <!-- 우측(하단) 독립 레이어 선택 -->
+      <div class="side-box right" id="box-side-base">
+        <div class="side-box-title"><span id="title-side-base">👉 우측 (하단) 레이어</span></div>
+        <div class="side-row">
+          <select id="sel-base-cat"></select>
+          <select id="sel-base-item"></select>
         </div>
-        <div class="slider-header" style="margin-top:2px;">
-          <span>검출한계 (LoD, 미소 변화 투명화)</span>
+      </div>
+
+      <div id="dod-lod-wrap" style="display:none;">
+        <div class="slider-header">
+          <span>DoD 검출한계 (LoD, 미소 변화 투명화)</span>
           <span id="lod-val" class="slider-val">±5 cm</span>
         </div>
         <input type="range" id="lod-slider" min="0" max="15" step="1" value="5" />
       </div>
 
-      <div class="meta-pill" id="meta-info-box">
-        전면사구(8.04 ha) 연간 순변화: <strong>+1,019 m³</strong> (평균 +2.6 cm)
-      </div>
-
       <div class="section-divider"></div>
-
-      <!-- 4. 배경지도 -->
       <div class="section-label"><span>배경지도</span></div>
       <div class="grid-3">
         <button class="btn-seg dark-active" data-basemap="none">배경없음</button>
@@ -482,25 +310,29 @@
         <button class="btn-seg dark-active" data-basemap="osm">일반지도</button>
       </div>
 
-      <!-- 5. 레이어 투명도 -->
       <div class="slider-header">
-        <span>지형 레이어 투명도</span>
+        <span>지형·다분광 레이어 투명도</span>
         <span id="opacity-val" class="slider-val">100%</span>
       </div>
-      <input type="range" id="opacity-slider" min="10" max="100" value="100" />
+      <input type="range" id="opacity-slider" min="15" max="100" value="100" />
 
-      <!-- 6. 전체 영역 이동 -->
       <button class="btn-action" id="btn-reset-view" type="button">🗺️ 바람아래해변 사구 중심으로 이동</button>
     </div>
   </div>
 
-  <!-- 300-DPI 발표용 도면 갤러리 모달 -->
+  <!-- 300-DPI 갤러리 모달 -->
   <div class="modal-backdrop" id="gallery-modal">
     <div class="modal-box">
       <div class="modal-head">
-        <h2>🖼️ 바람아래해변 2026년 300-DPI 발표용 고해상도 도면 (11장)</h2>
+        <h2>🖼️ 바람아래해변 2026년 300-DPI 발표용 고해상도 도면 (총 20장)</h2>
+        <div class="modal-tabs">
+          <button class="modal-tab active" onclick="filterGallery('all', this)">전체 (20)</button>
+          <button class="modal-tab" onclick="filterGallery('lidar', this)">라이다 지형 (11)</button>
+          <button class="modal-tab" onclick="filterGallery('ms', this)">15밴드 다분광 (9)</button>
+        </div>
         <div style="display:flex;gap:8px;align-items:center;">
-          <a class="fig-dl" href="./data/coastal_dune_volume_summary.csv" download>📄 부피 통계 CSV</a>
+          <a class="fig-dl" href="./data/coastal_dune_volume_summary.csv" download>📄 사구부피 CSV</a>
+          <a class="fig-dl" style="background:#059669;" href="./data/ms_class_summary.csv" download>📄 다분광 CSV</a>
           <button class="modal-close" id="btn-close-gallery" type="button">닫기 ✕</button>
         </div>
       </div>
@@ -509,652 +341,448 @@
   </div>
 
   <script>
-    // 1. EPSG:32652 (UTM Zone 52N) 좌표계 등록
     proj4.defs("EPSG:32652", "+proj=utm +zone=52 +datum=WGS84 +units=m +no_defs");
     ol.proj.proj4.register(proj4);
 
     const PROJECTION = ol.proj.get("EPSG:32652");
-    const MASTER_EXTENT = [264000, 4031500, 266500, 4033500];
-    const INITIAL_CENTER = [264980, 4032680]; // 바람아래해변 중앙 사구·상부 후빈
-    const INITIAL_RESOLUTION = (3500 * 0.0254) / 96; // 1:3,500 축척
+    const INITIAL_CENTER = [264980, 4032680];
+    const INITIAL_RESOLUTION = (3500 * 0.0254) / 96;
 
-    const EPOCHS = [
-      { code: "20260121", date: "2026-01-21", short: "1월 (동계)", tide: "중간조 -0.34m · 84.7 ha" },
-      { code: "20260319", date: "2026-03-19", short: "3월 (춘계 만조)", tide: "만조 +2.61m · 24.5 ha" },
-      { code: "20260702", date: "2026-07-02", short: "7월 2일 (하계)", tide: "중간조 +0.75m · 53.4 ha" },
-      { code: "20260703", date: "2026-07-03", short: "7월 3일 (하계 간조)", tide: "간조 -1.35m · 94.0 ha" },
-      { code: "20261126", date: "2026-11-26", short: "11월 (추계 대간조)", tide: "대간조 -1.98m · 125.8 ha" }
+    const CATEGORIES = [
+      { id: "ms_comp", label: "다분광 합성 (12.5cm)" },
+      { id: "ms_idx",  label: "다분광 지수 9종 (20cm)" },
+      { id: "hs_dem",  label: "라이다 DEM 음영 (0.5m)" },
+      { id: "hs_dsm",  label: "라이다 DSM 음영 (0.5m)" },
+      { id: "dem",     label: "라이다 무수역 DEM" },
+      { id: "dod",     label: "라이다 변화탐지 DoD" }
     ];
 
-    const DOD_PAIRS = [
-      {
-        id: "20260121_20261126", t1: "20260121", t2: "20261126",
-        label: "연간 종합 (2026-01-21 → 2026-11-26)",
-        short: "연간 DoD (1월→11월)",
-        summary: "전면사구(8.04 ha) 순변화 <strong>+1,019 m³</strong> (평균 +2.6 cm) · 상부후빈 <strong>+6,029 m³</strong>"
-      },
-      {
-        id: "20260121_20260319", t1: "20260121", t2: "20260319",
-        label: "동계 → 춘계 (2026-01-21 → 2026-03-19)",
-        short: "동계→춘계 DoD (1월→3월)",
-        summary: "전면사구(7.99 ha) 순변화 <strong>+238 m³</strong> (평균 +0.2 cm) · 3월 만조 수역 165.7 ha 제외"
-      },
-      {
-        id: "20260121_20260703", t1: "20260121", t2: "20260703",
-        label: "상반기 누적 (2026-01-21 → 2026-07-03)",
-        short: "상반기 DoD (1월→7월3일)",
-        summary: "전면사구(5.97 ha) 순변화 <strong>+2,827 m³</strong> (평균 +5.2 cm) · 춘~하계 비사 포집 축적"
-      },
-      {
-        id: "20260319_20260703", t1: "20260319", t2: "20260703",
-        label: "춘계 → 하계 (2026-03-19 → 2026-07-03)",
-        short: "춘계→하계 DoD (3월→7월3일)",
-        summary: "전면사구(5.92 ha) 순변화 <strong>+2,738 m³</strong> (평균 +5.3 cm) · 상부후빈 +1,107 m³"
-      },
-      {
-        id: "20260703_20261126", t1: "20260703", t2: "20261126",
-        label: "하계 → 추계 (2026-07-03 → 2026-11-26)",
-        short: "하계→추계 DoD (7월3일→11월)",
-        summary: "전면사구(5.97 ha) 순변화 <strong>-1,598 m³</strong> (평균 -2.6 cm) · 전빈 사주 +51,050 m³ 접안"
-      }
-    ];
+    const ITEMS_BY_CAT = {
+      ms_comp: [
+        { id: "truecolor", label: "자연색 RGB (668-560-475nm)", url: "./cog_ms/ms_truecolor_20261126.tif" },
+        { id: "cir", label: "근적외선 CIR (842-668-560nm)", url: "./cog_ms/ms_cir_20261126.tif" },
+        { id: "rededge_coastal", label: "적색경계·연안 (740-705-502nm)", url: "./cog_ms/ms_rededge_coastal_20261126.tif" }
+      ],
+      ms_idx: [
+        { id: "OSAVI", label: "OSAVI (사구초본 토양보정)", url: "./cog_ms/idx_OSAVI_20261126.tif", vmin: -0.1, vmax: 0.65, ramp: "ylgn" },
+        { id: "NDVI", label: "NDVI (전체 식생 활력)", url: "./cog_ms/idx_NDVI_20261126.tif", vmin: -0.2, vmax: 0.85, ramp: "rdylgn" },
+        { id: "NDRE", label: "NDRE (적색경계 엽록소)", url: "./cog_ms/idx_NDRE_20261126.tif", vmin: -0.1, vmax: 0.45, ramp: "ylgn" },
+        { id: "CI_REDEDGE", label: "CI_RE (엽록소 총량)", url: "./cog_ms/idx_CI_REDEDGE_20261126.tif", vmin: -0.2, vmax: 1.6, ramp: "viridis" },
+        { id: "GNDVI", label: "GNDVI (녹색 광합성)", url: "./cog_ms/idx_GNDVI_20261126.tif", vmin: -0.2, vmax: 0.75, ramp: "ylgn" },
+        { id: "PRI", label: "PRI (531/570nm 스트레스)", url: "./cog_ms/idx_PRI_20261126.tif", vmin: -0.26, vmax: 0.02, ramp: "rdylgn" },
+        { id: "NDWI", label: "NDWI (표층 수분·수역)", url: "./cog_ms/idx_NDWI_20261126.tif", vmin: -0.65, vmax: 0.65, ramp: "brbg" },
+        { id: "NDCI", label: "NDCI (조간대 미세조류)", url: "./cog_ms/idx_NDCI_20261126.tif", vmin: -0.1, vmax: 0.45, ramp: "plasma" },
+        { id: "COASTAL_TURBIDITY", label: "Turbidity (연안 탁도)", url: "./cog_ms/idx_COASTAL_TURBIDITY_20261126.tif", vmin: 0.0, vmax: 0.50, ramp: "plasma" }
+      ],
+      hs_dem: [
+        { id: "20261126", label: "2026-11-26 (추계 대간조)", url: "./cog/hillshade_dem_20261126.tif" },
+        { id: "20260703", label: "2026-07-03 (하계 간조)", url: "./cog/hillshade_dem_20260703.tif" },
+        { id: "20260702", label: "2026-07-02 (하계 중간조)", url: "./cog/hillshade_dem_20260702.tif" },
+        { id: "20260319", label: "2026-03-19 (춘계 만조)", url: "./cog/hillshade_dem_20260319.tif" },
+        { id: "20260121", label: "2026-01-21 (동계 중간조)", url: "./cog/hillshade_dem_20260121.tif" }
+      ],
+      hs_dsm: [
+        { id: "20261126", label: "2026-11-26 DSM 음영", url: "./cog/hillshade_dsm_20261126.tif" },
+        { id: "20260703", label: "2026-07-03 DSM 음영", url: "./cog/hillshade_dsm_20260703.tif" },
+        { id: "20260702", label: "2026-07-02 DSM 음영", url: "./cog/hillshade_dsm_20260702.tif" },
+        { id: "20260319", label: "2026-03-19 DSM 음영", url: "./cog/hillshade_dsm_20260319.tif" },
+        { id: "20260121", label: "2026-01-21 DSM 음영", url: "./cog/hillshade_dsm_20260121.tif" }
+      ],
+      dem: [
+        { id: "20261126", label: "2026-11-26 무수역 DEM", url: "./cog/dem_dry_20261126.tif" },
+        { id: "20260703", label: "2026-07-03 무수역 DEM", url: "./cog/dem_dry_20260703.tif" },
+        { id: "20260702", label: "2026-07-02 무수역 DEM", url: "./cog/dem_dry_20260702.tif" },
+        { id: "20260319", label: "2026-03-19 무수역 DEM", url: "./cog/dem_dry_20260319.tif" },
+        { id: "20260121", label: "2026-01-21 무수역 DEM", url: "./cog/dem_dry_20260121.tif" }
+      ],
+      dod: [
+        { id: "20260121_20261126", label: "연간 종합 (1월 → 11월)", url: "./cog/dod_20260121_20261126.tif", hs: "./cog/hillshade_dem_20261126.tif" },
+        { id: "20260121_20260703", label: "상반기 (1월 → 7월 3일)", url: "./cog/dod_20260121_20260703.tif", hs: "./cog/hillshade_dem_20260703.tif" },
+        { id: "20260703_20261126", label: "하반기 (7월 3일 → 11월)", url: "./cog/dod_20260703_20261126.tif", hs: "./cog/hillshade_dem_20261126.tif" },
+        { id: "20260121_20260319", label: "동계→춘계 (1월 → 3월)", url: "./cog/dod_20260121_20260319.tif", hs: "./cog/hillshade_dem_20260319.tif" },
+        { id: "20260319_20260703", label: "춘계→하계 (3월 → 7월 3일)", url: "./cog/dod_20260319_20260703.tif", hs: "./cog/hillshade_dem_20260703.tif" }
+      ]
+    };
 
     const FIGURES = [
-      { file: "02_DoD_WaterFree_20260121_vs_20261126_300dpi.png", title: "연간 무수역 DoD (1월 → 11월)" },
-      { file: "03_Coastal_Dune_Profiles_AllEpochs_300dpi.png", title: "5개 시기 사구·해빈 횡단면 종합 (T1~T5, L1)" },
-      { file: "02_DoD_WaterFree_20260121_vs_20260703_300dpi.png", title: "상반기 무수역 DoD (1월 → 7월 3일)" },
-      { file: "02_DoD_WaterFree_20260703_vs_20261126_300dpi.png", title: "하반기 무수역 DoD (7월 3일 → 11월)" },
-      { file: "02_DoD_WaterFree_20260121_vs_20260319_300dpi.png", title: "동계→춘계 무수역 DoD (1월 → 3월)" },
-      { file: "02_DoD_WaterFree_20260319_vs_20260703_300dpi.png", title: "춘계→하계 무수역 DoD (3월 → 7월 3일)" },
-      { file: "01_DEM_WaterFree_20260121_300dpi.png", title: "2026-01-21 무수역 DEM (1월 동계)" },
-      { file: "01_DEM_WaterFree_20260319_300dpi.png", title: "2026-03-19 무수역 DEM (3월 만조)" },
-      { file: "01_DEM_WaterFree_20260702_300dpi.png", title: "2026-07-02 무수역 DEM (7월 2일)" },
-      { file: "01_DEM_WaterFree_20260703_300dpi.png", title: "2026-07-03 무수역 DEM (7월 3일)" },
-      { file: "01_DEM_WaterFree_20261126_300dpi.png", title: "2026-11-26 무수역 DEM (11월 대간조)" }
+      { group: "ms", path: "./figures_ms/01_MS_TrueColor_RGB_20261126_300dpi.png", title: "[다분광] 15밴드 자연색 정사영상 (RGB)" },
+      { group: "ms", path: "./figures_ms/02_MS_CIR_FalseColor_20261126_300dpi.png", title: "[다분광] 근적외선 위색상 (CIR)" },
+      { group: "ms", path: "./figures_ms/03_MS_RedEdge_Coastal_20261126_300dpi.png", title: "[다분광] 적색경계·연안 특화 합성" },
+      { group: "ms", path: "./figures_ms/04_MS_Vegetation_Indices_4Panel_300dpi.png", title: "[다분광] 사구 식생·엽록소 지수 4종" },
+      { group: "ms", path: "./figures_ms/05_MS_Coastal_Stress_Water_4Panel_300dpi.png", title: "[다분광] PRI·NDWI·NDCI·탁도 4종" },
+      { group: "ms", path: "./figures_ms/06_MS_15Band_Spectral_Signatures_300dpi.png", title: "[다분광] 6대 피복 15파장 분광 스펙트럼" },
+      { group: "ms", path: "./figures_ms/07_MS_LiDAR_Dune_EcoGeomorph_Coupling_300dpi.png", title: "[융합] 사구식생(OSAVI) × 연간 퇴적량" },
+      { group: "ms", path: "./figures_ms/08_MS_Coastal_Transects_Z_vs_Indices_300dpi.png", title: "[융합] 표준측선 지형(Z) × 분광지수" },
+      { group: "ms", path: "./figures_ms/09_MS_LandCover_6Class_Map_300dpi.png", title: "[융합] 6대 해안 생태-지형 피복도" },
+      { group: "lidar", path: "./figures/02_DoD_WaterFree_20260121_vs_20261126_300dpi.png", title: "[라이다] 연간 무수역 DoD (1월→11월)" },
+      { group: "lidar", path: "./figures/03_Coastal_Dune_Profiles_AllEpochs_300dpi.png", title: "[라이다] 5개 시기 사구 횡단면 종합" },
+      { group: "lidar", path: "./figures/02_DoD_WaterFree_20260121_vs_20260703_300dpi.png", title: "[라이다] 상반기 DoD (1월→7월3일)" },
+      { group: "lidar", path: "./figures/02_DoD_WaterFree_20260703_vs_20261126_300dpi.png", title: "[라이다] 하반기 DoD (7월3일→11월)" },
+      { group: "lidar", path: "./figures/02_DoD_WaterFree_20260121_vs_20260319_300dpi.png", title: "[라이다] 동계→춘계 DoD (1월→3월)" },
+      { group: "lidar", path: "./figures/02_DoD_WaterFree_20260319_vs_20260703_300dpi.png", title: "[라이다] 춘계→하계 DoD (3월→7월3일)" },
+      { group: "lidar", path: "./figures/01_DEM_WaterFree_20260121_300dpi.png", title: "[라이다] 2026-01-21 무수역 DEM" },
+      { group: "lidar", path: "./figures/01_DEM_WaterFree_20260319_300dpi.png", title: "[라이다] 2026-03-19 무수역 DEM (만조)" },
+      { group: "lidar", path: "./figures/01_DEM_WaterFree_20260702_300dpi.png", title: "[라이다] 2026-07-02 무수역 DEM" },
+      { group: "lidar", path: "./figures/01_DEM_WaterFree_20260703_300dpi.png", title: "[라이다] 2026-07-03 무수역 DEM" },
+      { group: "lidar", path: "./figures/01_DEM_WaterFree_20261126_300dpi.png", title: "[라이다] 2026-11-26 무수역 DEM (대간조)" }
     ];
 
-    // 2. WebGL 셰이더 정의
+    // WebGL 셰이더 빌더
     const hillshadeStyle = {
-      color: [
-        "case",
-        ["==", ["band", 2], 0],
-        [0, 0, 0, 0],
-        [
-          "interpolate", ["linear"], ["band", 1],
-          0.00, [10, 14, 22, 1],
-          0.47, [148, 152, 160, 1],
-          0.996, [255, 255, 255, 1]
-        ]
-      ]
+      color: ["case", ["==", ["band", 2], 0], [0,0,0,0],
+        ["interpolate", ["linear"], ["band", 1], 0.0, [10,14,22,1], 0.47, [148,152,160,1], 0.996, [255,255,255,1]]]
     };
-
     const demStyle = {
-      color: [
-        "case",
-        ["==", ["band", 2], 0],
-        [0, 0, 0, 0],
-        [
-          "interpolate", ["linear"], ["band", 1],
-          -2.0, [29, 78, 216, 0.84],
-          -0.5, [14, 165, 233, 0.84],
-           1.2, [45, 212, 191, 0.84],
-           2.2, [253, 224, 71, 0.86],
-           3.2, [251, 146, 60, 0.86],
-           5.5, [217, 119, 6, 0.88],
-           9.5, [120, 113, 108, 0.88],
-          16.0, [248, 250, 252, 0.90]
-        ]
-      ]
+      color: ["case", ["==", ["band", 2], 0], [0,0,0,0],
+        ["interpolate", ["linear"], ["band", 1],
+          -2.0,[29,78,216,0.84], -0.5,[14,165,233,0.84], 1.2,[45,212,191,0.84], 2.2,[253,224,71,0.86],
+           3.2,[251,146,60,0.86], 5.5,[217,119,6,0.88], 9.5,[120,113,108,0.88], 16.0,[248,250,252,0.90]]]
     };
-
-    const dodStyle = {
-      variables: { lod: 0.05 },
-      color: [
-        "case",
-        ["==", ["band", 2], 0],
-        [0, 0, 0, 0],
-        ["all", [">", ["band", 1], ["*", -1, ["var", "lod"]]], ["<", ["band", 1], ["var", "lod"]]],
-        [0, 0, 0, 0],
-        [
-          "interpolate", ["linear"], ["band", 1],
-          -1.00, [153, 27, 27, 0.92],
-          -0.50, [239, 68, 68, 0.88],
-          -0.15, [252, 165, 165, 0.82],
-          -0.05, [254, 226, 226, 0.68],
-           0.05, [224, 242, 254, 0.68],
-           0.15, [125, 211, 252, 0.82],
-           0.50, [2, 132, 199, 0.88],
-           1.00, [30, 58, 138, 0.92]
-        ]
-      ]
+    function makeDodStyle(lodM) {
+      return {
+        variables: { lod: lodM },
+        color: ["case",
+          ["==", ["band", 2], 0], [0,0,0,0],
+          ["all", [">", ["band", 1], ["*", -1, ["var", "lod"]]], ["<", ["band", 1], ["var", "lod"]]], [0,0,0,0],
+          ["interpolate", ["linear"], ["band", 1],
+            -1.0,[153,27,27,0.92], -0.5,[239,68,68,0.88], -0.15,[252,165,165,0.82], -0.05,[254,226,226,0.68],
+             0.05,[224,242,254,0.68], 0.15,[125,211,252,0.82], 0.5,[2,132,199,0.88], 1.0,[30,58,138,0.92]]]
+      };
+    }
+    const RAMP_STOPS = {
+      ylgn:   [[247,252,185,0.85], [173,221,142,0.88], [65,171,93,0.90], [0,90,50,0.92]],
+      rdylgn: [[165,0,38,0.88], [253,174,97,0.86], [166,217,106,0.88], [0,104,55,0.92]],
+      brbg:   [[140,81,10,0.86], [246,232,195,0.82], [128,205,193,0.86], [1,102,94,0.92]],
+      viridis:[[68,1,84,0.88], [49,104,142,0.88], [53,183,121,0.90], [253,231,37,0.92]],
+      plasma: [[13,8,135,0.86], [185,50,137,0.88], [244,136,73,0.90], [240,249,33,0.92]]
     };
+    const RAMP_CSS = {
+      ylgn: "linear-gradient(90deg,#f7fcb9,#addd8e,#41ab5d,#005a32)",
+      rdylgn: "linear-gradient(90deg,#a50026,#fdae61,#a6d96a,#006837)",
+      brbg: "linear-gradient(90deg,#8c510a,#f6e8c3,#80cdc1,#01665e)",
+      viridis: "linear-gradient(90deg,#440154,#31688e,#35b779,#fde725)",
+      plasma: "linear-gradient(90deg,#0d0887,#b93289,#f48849,#f0f921)"
+    };
+    function makeIndexStyle(item) {
+      const s = RAMP_STOPS[item.ramp] || RAMP_STOPS.viridis;
+      const v0 = item.vmin * 10000, v3 = item.vmax * 10000;
+      const v1 = v0 + (v3 - v0) * 0.333, v2 = v0 + (v3 - v0) * 0.667;
+      return {
+        color: ["case", ["==", ["band", 2], 0], [0,0,0,0],
+          ["interpolate", ["linear"], ["band", 1], v0, s[0], v1, s[1], v2, s[2], v3, s[3]]]
+      };
+    }
 
-    // 3. COG 소스 캐시 (URL 당 단일 GeoTIFF 인스턴스 재사용)
-    const sourceCache = new Map();
-    function getCogSource(url, isFloat) {
-      if (sourceCache.has(url)) return sourceCache.get(url);
-      const src = new ol.source.GeoTIFF({
-        sources: [{
-          url: url,
-          nodata: isFloat ? -32768.0 : 255
-        }],
-        normalize: !isFloat,
-        interpolate: !isFloat
-      });
-      sourceCache.set(url, src);
+    // COG 소스 캐시
+    const srcCache = new Map();
+    function getSource(url, mode) {
+      const k = `${mode}:${url}`;
+      if (srcCache.has(k)) return srcCache.get(k);
+      let src;
+      if (mode === "rgba") {
+        src = new ol.source.GeoTIFF({ sources: [{ url }], normalize: true });
+      } else if (mode === "u8") {
+        src = new ol.source.GeoTIFF({ sources: [{ url, nodata: 255 }], normalize: true });
+      } else if (mode === "i16") {
+        src = new ol.source.GeoTIFF({ sources: [{ url, nodata: -32768 }], normalize: false, interpolate: false });
+      } else {
+        src = new ol.source.GeoTIFF({ sources: [{ url, nodata: -32768.0 }], normalize: false, interpolate: false });
+      }
+      srcCache.set(k, src);
       return src;
     }
 
-    function cogUrlFor(kind, epOrId) {
-      if (kind === "hs_dem") return `./cog/hillshade_dem_${epOrId}.tif`;
-      if (kind === "hs_dsm") return `./cog/hillshade_dsm_${epOrId}.tif`;
-      if (kind === "dem") return `./cog/dem_dry_${epOrId}.tif`;
-      if (kind === "dod") return `./cog/dod_${epOrId}.tif`;
-      return `./cog/hillshade_dem_${epOrId}.tif`;
-    }
+    const sharedView = new ol.View({
+      projection: PROJECTION, center: INITIAL_CENTER, resolution: INITIAL_RESOLUTION,
+      minResolution: 0.03, maxResolution: 12.0, extent: [262000, 4029500, 268500, 4035500]
+    });
+    const osmLayer = new ol.layer.Tile({ source: new ol.source.OSM(), visible: false });
+    const satLayer = new ol.layer.Tile({
+      source: new ol.source.XYZ({ url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", maxZoom: 19, crossOrigin: "anonymous" }),
+      visible: true
+    });
 
-    // 4. 상태 변수
-    let currentLayerMode = "hs_dem";  // 'hs_dem' | 'hs_dsm' | 'dem' | 'dod'
-    let currentViewMode = "v-split";  // 'single' | 'v-split' | 'h-split'
-    let currentBasemap = "satellite"; // 'none' | 'satellite' | 'osm'
-    let topEpoch = "20260121";
-    let baseEpoch = "20261126";
-    let currentDodId = "20260121_20261126";
+    const mapBase = new ol.Map({ target: "map-base", layers: [osmLayer, satLayer], view: sharedView });
+    const mapTop  = new ol.Map({ target: "map-top",  layers: [], view: sharedView, controls: [] });
+
+    let currentViewMode = "v-split";
     let currentOpacity = 1.0;
     let currentLodMeters = 0.05;
     let splitRatio = 0.5;
+    let sideState = {
+      top:  { cat: "ms_comp", item: "truecolor", layers: [], dataLayer: null },
+      base: { cat: "hs_dem",  item: "20261126",  layers: [], dataLayer: null }
+    };
 
-    // 5. 공유 카메라 뷰 및 듀얼 맵 생성
-    const sharedView = new ol.View({
-      projection: PROJECTION,
-      center: INITIAL_CENTER,
-      resolution: INITIAL_RESOLUTION,
-      minResolution: 0.04,
-      maxResolution: 12.0,
-      extent: [262000, 4029500, 268500, 4035500]
-    });
+    function getItemObj(cat, id) {
+      return (ITEMS_BY_CAT[cat] || [])[0] && (ITEMS_BY_CAT[cat].find(x => x.id === id) || ITEMS_BY_CAT[cat][0]);
+    }
 
-    const osmLayer = new ol.layer.Tile({
-      source: new ol.source.OSM(),
-      visible: false
-    });
-    const satelliteLayer = new ol.layer.Tile({
-      source: new ol.source.XYZ({
-        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        maxZoom: 19,
-        crossOrigin: "anonymous"
-      }),
-      visible: true
-    });
+    function buildSideLayers(sideKey) {
+      const mapObj = sideKey === "top" ? mapTop : mapBase;
+      const st = sideState[sideKey];
+      // 기존 동적 레이어 제거
+      st.layers.forEach(l => mapObj.removeLayer(l));
+      st.layers = [];
+      st.dataLayer = null;
 
-    let baseHillshadeLayer = new ol.layer.WebGLTile({
-      source: getCogSource(cogUrlFor("hs_dem", baseEpoch), false),
-      style: hillshadeStyle,
-      opacity: 1.0,
-      visible: true
-    });
-    let baseDataLayer = new ol.layer.WebGLTile({
-      source: getCogSource(cogUrlFor("dem", baseEpoch), true),
-      style: demStyle,
-      opacity: 0.85,
-      visible: false
-    });
+      const item = getItemObj(st.cat, st.item);
+      if (!item) return;
 
-    let topHillshadeLayer = new ol.layer.WebGLTile({
-      source: getCogSource(cogUrlFor("hs_dem", topEpoch), false),
-      style: hillshadeStyle,
-      opacity: 1.0,
-      visible: true
-    });
-    let topDataLayer = new ol.layer.WebGLTile({
-      source: getCogSource(cogUrlFor("dem", topEpoch), true),
-      style: demStyle,
-      opacity: 0.85,
-      visible: false
-    });
-
-    const mapBase = new ol.Map({
-      target: "map-base",
-      layers: [osmLayer, satelliteLayer, baseHillshadeLayer, baseDataLayer],
-      view: sharedView
-    });
-
-    const mapTop = new ol.Map({
-      target: "map-top",
-      layers: [topHillshadeLayer, topDataLayer],
-      view: sharedView,
-      controls: []
-    });
-
-    // 6. 동적 WebGLTile 레이어 교체 헬퍼 (OpenLayers 8 WebGLTile 안전 교체)
-    function replaceLayer(mapObj, oldLayer, newSource, newStyle, opacity, visible) {
-      const layers = mapObj.getLayers();
-      const idx = layers.getArray().indexOf(oldLayer);
-      const nextLayer = new ol.layer.WebGLTile({
-        source: newSource,
-        style: newStyle,
-        opacity: opacity,
-        visible: visible
-      });
-      if (idx >= 0) {
-        layers.setAt(idx, nextLayer);
-      } else {
-        layers.push(nextLayer);
+      if (st.cat === "ms_comp") {
+        const l = new ol.layer.WebGLTile({ source: getSource(item.url, "rgba"), opacity: currentOpacity });
+        mapObj.addLayer(l); st.layers.push(l);
+      } else if (st.cat === "hs_dem" || st.cat === "hs_dsm") {
+        const l = new ol.layer.WebGLTile({ source: getSource(item.url, "u8"), style: hillshadeStyle, opacity: currentOpacity });
+        mapObj.addLayer(l); st.layers.push(l);
+      } else if (st.cat === "dem") {
+        const hsUrl = `./cog/hillshade_dem_${item.id}.tif`;
+        const lHs = new ol.layer.WebGLTile({ source: getSource(hsUrl, "u8"), style: hillshadeStyle, opacity: currentOpacity });
+        const lD  = new ol.layer.WebGLTile({ source: getSource(item.url, "f32"), style: demStyle, opacity: currentOpacity * 0.85 });
+        mapObj.addLayer(lHs); mapObj.addLayer(lD);
+        st.layers.push(lHs, lD); st.dataLayer = lD;
+      } else if (st.cat === "dod") {
+        const lHs = new ol.layer.WebGLTile({ source: getSource(item.hs, "u8"), style: hillshadeStyle, opacity: currentOpacity });
+        const lD  = new ol.layer.WebGLTile({ source: getSource(item.url, "f32"), style: makeDodStyle(currentLodMeters), opacity: currentOpacity * 0.90 });
+        mapObj.addLayer(lHs); mapObj.addLayer(lD);
+        st.layers.push(lHs, lD); st.dataLayer = lD;
+      } else if (st.cat === "ms_idx") {
+        const lHs = new ol.layer.WebGLTile({ source: getSource("./cog/hillshade_dem_20261126.tif", "u8"), style: hillshadeStyle, opacity: currentOpacity * 0.7 });
+        const lI  = new ol.layer.WebGLTile({ source: getSource(item.url, "i16"), style: makeIndexStyle(item), opacity: currentOpacity * 0.90 });
+        mapObj.addLayer(lHs); mapObj.addLayer(lI);
+        st.layers.push(lHs, lI); st.dataLayer = lI;
       }
-      return nextLayer;
+      updateUIState();
     }
 
-    function getEpochMeta(code) {
-      return EPOCHS.find(e => e.code === code) || EPOCHS[0];
-    }
-    function getDodMeta(id) {
-      return DOD_PAIRS.find(d => d.id === id) || DOD_PAIRS[0];
-    }
+    function updateUIState() {
+      const hasDod = (sideState.top.cat === "dod") || (currentViewMode !== "single" && sideState.base.cat === "dod");
+      document.getElementById("dod-lod-wrap").style.display = hasDod ? "block" : "none";
 
-    function rebuildCogLayers() {
-      const modeBadges = {
-        hs_dem: ["DEM 음영", "0.5m 무수역 DEM 음영기복도"],
-        hs_dsm: ["DSM 음영", "0.5m 무수역 DSM 음영기복도 (식생·시설 포함)"],
-        dem: ["무수역 DEM", "0.5m 정밀 해발고도 (KNGeoid24)"],
-        dod: ["변화탐지 DoD", "0.5m 상호 무수역 고도 변화탐지"]
-      };
-      document.getElementById("badge-mode").innerText = modeBadges[currentLayerMode][0];
-      document.getElementById("layer-tag").innerText = modeBadges[currentLayerMode][1];
-
-      const isDod = currentLayerMode === "dod";
-      document.getElementById("epoch-controls").style.display = isDod ? "none" : "flex";
-      document.getElementById("dod-controls").style.display = isDod ? "flex" : "none";
-
-      if (currentLayerMode === "hs_dem" || currentLayerMode === "hs_dsm") {
-        baseHillshadeLayer = replaceLayer(
-          mapBase, baseHillshadeLayer,
-          getCogSource(cogUrlFor(currentLayerMode, baseEpoch), false),
-          hillshadeStyle, currentOpacity, true
-        );
-        baseDataLayer.setVisible(false);
-
-        topHillshadeLayer = replaceLayer(
-          mapTop, topHillshadeLayer,
-          getCogSource(cogUrlFor(currentLayerMode, topEpoch), false),
-          hillshadeStyle, currentOpacity, true
-        );
-        topDataLayer.setVisible(false);
-      } else if (currentLayerMode === "dem") {
-        // DEM 아래에 해당 시기 DEM 음영기복도를 은은하게 깔아 사구 미지형 입체감 극대화
-        baseHillshadeLayer = replaceLayer(
-          mapBase, baseHillshadeLayer,
-          getCogSource(cogUrlFor("hs_dem", baseEpoch), false),
-          hillshadeStyle, currentOpacity, true
-        );
-        baseDataLayer = replaceLayer(
-          mapBase, baseDataLayer,
-          getCogSource(cogUrlFor("dem", baseEpoch), true),
-          demStyle, currentOpacity * 0.85, true
-        );
-
-        topHillshadeLayer = replaceLayer(
-          mapTop, topHillshadeLayer,
-          getCogSource(cogUrlFor("hs_dem", topEpoch), false),
-          hillshadeStyle, currentOpacity, true
-        );
-        topDataLayer = replaceLayer(
-          mapTop, topDataLayer,
-          getCogSource(cogUrlFor("dem", topEpoch), true),
-          demStyle, currentOpacity * 0.85, true
-        );
-      } else if (currentLayerMode === "dod") {
-        const dodInfo = getDodMeta(currentDodId);
-        // 하단(우측) 맵: 비교 종료 시기(t2) DEM 음영기복도 (지형 맥락)
-        baseHillshadeLayer = replaceLayer(
-          mapBase, baseHillshadeLayer,
-          getCogSource(cogUrlFor("hs_dem", dodInfo.t2), false),
-          hillshadeStyle, currentOpacity, true
-        );
-        baseDataLayer.setVisible(false);
-
-        // 상단(좌측) 맵: 종료 시기 음영기복도 + 무수역 DoD 컬러 셰이더
-        topHillshadeLayer = replaceLayer(
-          mapTop, topHillshadeLayer,
-          getCogSource(cogUrlFor("hs_dem", dodInfo.t2), false),
-          hillshadeStyle, currentOpacity, true
-        );
-        const curDodStyle = {
-          ...dodStyle,
-          variables: { lod: currentLodMeters }
-        };
-        topDataLayer = replaceLayer(
-          mapTop, topDataLayer,
-          getCogSource(cogUrlFor("dod", currentDodId), true),
-          curDodStyle, currentOpacity * 0.90, true
-        );
-      }
-
-      updateLegend();
-      updateMetaInfo();
-      updateSplitUI();
-    }
-
-    function updateLegend() {
-      const box = document.getElementById("legend-widget");
-      const title = document.getElementById("legend-title");
-      const bar = document.getElementById("legend-bar");
-      const ticks = document.getElementById("legend-ticks");
-
-      if (currentLayerMode === "dem") {
-        box.style.display = "block";
-        title.innerText = "무수역 해발고도 DEM (m, KNGeoid24)";
-        bar.style.background = "linear-gradient(90deg, #1d4ed8 0%, #0ea5e9 18%, #2dd4bf 36%, #fde047 50%, #fb923c 64%, #d97706 78%, #78716c 90%, #f8fafc 100%)";
-        ticks.innerHTML = "<span>-2.0m</span><span>0.0m</span><span>+2.2m</span><span>+3.2m</span><span>+6m</span><span>+16m</span>";
-      } else if (currentLayerMode === "dod") {
-        box.style.display = "block";
-        const cm = Math.round(currentLodMeters * 100);
-        title.innerText = `무수역 고도 변화량 ΔZ (검출한계 ±${cm} cm)`;
-        bar.style.background = "linear-gradient(90deg, #991b1b 0%, #ef4444 25%, #fecaca 44%, rgba(148,163,184,0.25) 50%, #bae6fd 56%, #0284c7 75%, #1e3a8a 100%)";
-        ticks.innerHTML = "<span>-1.0m (침식)</span><span>-0.5m</span><span>0</span><span>+0.5m</span><span>+1.0m (퇴적)</span>";
-      } else {
-        box.style.display = "none";
-      }
-    }
-
-    function updateMetaInfo() {
-      const box = document.getElementById("meta-info-box");
-      if (currentLayerMode === "dod") {
-        const d = getDodMeta(currentDodId);
-        box.innerHTML = `<strong>${d.label}</strong><br>${d.summary}`;
-      } else {
-        const tMeta = getEpochMeta(topEpoch);
-        const bMeta = getEpochMeta(baseEpoch);
-        if (currentViewMode === "single") {
-          box.innerHTML = `<strong>${tMeta.date} ${tMeta.short}</strong><br>조위·무수역: ${tMeta.tide}`;
-        } else {
-          box.innerHTML =
-            `<strong>좌/상</strong> ${tMeta.date} (${tMeta.tide})<br>` +
-            `<strong>우/하</strong> ${bMeta.date} (${bMeta.tide})`;
+      // 범례: 상단(좌)이 수치 레이어면 우선 표시, 아니면 하단(우) 수치 레이어 표시
+      const legBox = document.getElementById("legend-widget");
+      const legSide = ["ms_idx","dem","dod"].includes(sideState.top.cat) ? sideState.top :
+                      (currentViewMode !== "single" && ["ms_idx","dem","dod"].includes(sideState.base.cat) ? sideState.base : null);
+      if (legSide) {
+        legBox.style.display = "block";
+        const it = getItemObj(legSide.cat, legSide.item);
+        const titleEl = document.getElementById("legend-title");
+        const barEl = document.getElementById("legend-bar");
+        const ticksEl = document.getElementById("legend-ticks");
+        if (legSide.cat === "dem") {
+          titleEl.innerText = "무수역 해발고도 DEM (m, KNGeoid24)";
+          barEl.style.background = "linear-gradient(90deg,#1d4ed8,#0ea5e9,#2dd4bf,#fde047,#fb923c,#d97706,#78716c,#f8fafc)";
+          ticksEl.innerHTML = "<span>-2m</span><span>0m</span><span>+2.2m</span><span>+3.2m</span><span>+6m</span><span>+16m</span>";
+        } else if (legSide.cat === "dod") {
+          titleEl.innerText = `무수역 고도 변화량 ΔZ (LoD ±${Math.round(currentLodMeters*100)} cm)`;
+          barEl.style.background = "linear-gradient(90deg,#991b1b,#ef4444,#fecaca 44%,rgba(148,163,184,0.25) 50%,#bae6fd 56%,#0284c7,#1e3a8a)";
+          ticksEl.innerHTML = "<span>-1.0m(침식)</span><span>-0.5m</span><span>0</span><span>+0.5m</span><span>+1.0m(퇴적)</span>";
+        } else if (legSide.cat === "ms_idx") {
+          titleEl.innerText = `20cm 분광지수 · ${it.label}`;
+          barEl.style.background = RAMP_CSS[it.ramp] || RAMP_CSS.viridis;
+          const mid = ((it.vmin + it.vmax) / 2).toFixed(2);
+          ticksEl.innerHTML = `<span>${it.vmin.toFixed(2)}</span><span>${mid}</span><span>${it.vmax.toFixed(2)}</span>`;
         }
+      } else {
+        legBox.style.display = "none";
       }
-    }
 
-    // 7. 스와이프 분할 비교 UI 제어
-    const mapTopEl = document.getElementById("map-top");
-    const swipeOverlay = document.getElementById("swipe-overlay");
-    const swipeLineV = document.getElementById("swipe-line-v");
-    const swipeLineH = document.getElementById("swipe-line-h");
-    const labelLeft = document.getElementById("label-left");
-    const labelRight = document.getElementById("label-right");
-    const labelTop = document.getElementById("label-top");
-    const labelBottom = document.getElementById("label-bottom");
+      // 스와이프 레이블 및 클리핑 갱신
+      const topItem = getItemObj(sideState.top.cat, sideState.top.item);
+      const baseItem = getItemObj(sideState.base.cat, sideState.base.item);
+      const topEl = document.getElementById("map-top");
+      const ov = document.getElementById("swipe-overlay");
+      const lv = document.getElementById("swipe-line-v"), lh = document.getElementById("swipe-line-h");
+      const ll = document.getElementById("label-left"), lr = document.getElementById("label-right");
+      const lt = document.getElementById("label-top"), lb = document.getElementById("label-bottom");
 
-    function updateSplitUI() {
-      const isDod = currentLayerMode === "dod";
-      const topLbl = isDod
-        ? getDodMeta(currentDodId).short
-        : `${getEpochMeta(topEpoch).date} ${getEpochMeta(topEpoch).short}`;
-      const baseLbl = isDod
-        ? `${getEpochMeta(getDodMeta(currentDodId).t2).date} DEM 음영`
-        : `${getEpochMeta(baseEpoch).date} ${getEpochMeta(baseEpoch).short}`;
-
-      const rowBase = document.getElementById("row-base-select");
-      const lblTopSel = document.getElementById("lbl-top-select");
-      const lblBaseSel = document.getElementById("lbl-base-select");
+      document.getElementById("box-side-base").style.display = currentViewMode === "single" ? "none" : "block";
+      document.getElementById("title-side-top").innerText = currentViewMode === "single" ? "표시 레이어" : (currentViewMode === "v-split" ? "👈 좌측 레이어" : "👆 상단 레이어");
+      document.getElementById("title-side-base").innerText = currentViewMode === "v-split" ? "👉 우측 레이어" : "👇 하단 레이어";
 
       if (currentViewMode === "single") {
-        swipeOverlay.style.display = "none";
-        mapTopEl.style.display = "block";
-        mapTopEl.style.clipPath = "none";
-        rowBase.style.display = "none";
-        lblTopSel.innerText = "표시 시기";
+        ov.style.display = "none"; topEl.style.clipPath = "none";
       } else if (currentViewMode === "v-split") {
-        swipeOverlay.style.display = "block";
-        swipeLineV.style.display = "block";
-        swipeLineH.style.display = "none";
-        labelLeft.style.display = "block";
-        labelRight.style.display = "block";
-        labelTop.style.display = "none";
-        labelBottom.style.display = "none";
-        labelLeft.innerText = `👈 ${topLbl}`;
-        labelRight.innerText = `${baseLbl} 👉`;
-        rowBase.style.display = "flex";
-        lblTopSel.innerText = "좌측 시기";
-        lblBaseSel.innerText = "우측 시기";
-
+        ov.style.display = "block"; lv.style.display = "block"; lh.style.display = "none";
+        ll.style.display = "block"; lr.style.display = "block"; lt.style.display = "none"; lb.style.display = "none";
+        ll.innerText = `👈 ${topItem.label}`; lr.innerText = `${baseItem.label} 👉`;
         const pct = splitRatio * 100;
-        swipeLineV.style.left = `${pct}%`;
-        labelLeft.style.left = `${pct}%`;
-        labelRight.style.left = `${pct}%`;
-        mapTopEl.style.display = "block";
-        mapTopEl.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
-      } else if (currentViewMode === "h-split") {
-        swipeOverlay.style.display = "block";
-        swipeLineV.style.display = "none";
-        swipeLineH.style.display = "block";
-        labelLeft.style.display = "none";
-        labelRight.style.display = "none";
-        labelTop.style.display = "block";
-        labelBottom.style.display = "block";
-        labelTop.innerText = `👆 ${topLbl}`;
-        labelBottom.innerText = `👇 ${baseLbl}`;
-        rowBase.style.display = "flex";
-        lblTopSel.innerText = "상단 시기";
-        lblBaseSel.innerText = "하단 시기";
-
+        lv.style.left = `${pct}%`; ll.style.left = `${pct}%`; lr.style.left = `${pct}%`;
+        topEl.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      } else {
+        ov.style.display = "block"; lv.style.display = "none"; lh.style.display = "block";
+        ll.style.display = "none"; lr.style.display = "none"; lt.style.display = "block"; lb.style.display = "block";
+        lt.innerText = `👆 ${topItem.label}`; lb.innerText = `👇 ${baseItem.label}`;
         const pct = splitRatio * 100;
-        swipeLineH.style.top = `${pct}%`;
-        mapTopEl.style.display = "block";
-        mapTopEl.style.clipPath = `inset(0 0 ${100 - pct}% 0)`;
+        lh.style.top = `${pct}%`;
+        topEl.style.clipPath = `inset(0 0 ${100 - pct}% 0)`;
       }
-      updateMetaInfo();
     }
 
-    // 드래그 핸들러 (마우스 + 터치)
-    let isDraggingSwipe = false;
-    function onSwipeMove(clientX, clientY) {
-      if (!isDraggingSwipe) return;
-      if (currentViewMode === "v-split") {
-        splitRatio = Math.max(0.05, Math.min(0.95, clientX / window.innerWidth));
-      } else if (currentViewMode === "h-split") {
-        splitRatio = Math.max(0.05, Math.min(0.95, clientY / window.innerHeight));
+    function populateSideSelects(sideKey) {
+      const selCat = document.getElementById(`sel-${sideKey}-cat`);
+      const selItem = document.getElementById(`sel-${sideKey}-item`);
+      selCat.innerHTML = "";
+      CATEGORIES.forEach(c => selCat.add(new Option(c.label, c.id)));
+      selCat.value = sideState[sideKey].cat;
+      function fillItems() {
+        selItem.innerHTML = "";
+        (ITEMS_BY_CAT[sideState[sideKey].cat] || []).forEach(it => selItem.add(new Option(it.label, it.id)));
+        selItem.value = sideState[sideKey].item;
       }
-      updateSplitUI();
+      fillItems();
+      selCat.onchange = () => {
+        sideState[sideKey].cat = selCat.value;
+        sideState[sideKey].item = ITEMS_BY_CAT[selCat.value][0].id;
+        fillItems();
+        buildSideLayers(sideKey);
+      };
+      selItem.onchange = () => {
+        sideState[sideKey].item = selItem.value;
+        buildSideLayers(sideKey);
+      };
     }
-    [swipeLineV, swipeLineH].forEach(el => {
-      el.addEventListener("mousedown", e => { isDraggingSwipe = true; e.preventDefault(); });
-      el.addEventListener("touchstart", e => { isDraggingSwipe = true; e.preventDefault(); }, { passive: false });
+
+    function applyPreset(name) {
+      if (name === "ms_vs_lidar") {
+        sideState.top.cat = "ms_comp"; sideState.top.item = "truecolor";
+        sideState.base.cat = "hs_dem"; sideState.base.item = "20261126";
+      } else if (name === "osavi_vs_dod") {
+        sideState.top.cat = "ms_idx"; sideState.top.item = "OSAVI";
+        sideState.base.cat = "dod";   sideState.base.item = "20260121_20261126";
+      } else if (name === "jan_vs_nov") {
+        sideState.top.cat = "hs_dem"; sideState.top.item = "20260121";
+        sideState.base.cat = "hs_dem"; sideState.base.item = "20261126";
+      }
+      currentViewMode = "v-split";
+      document.querySelectorAll("[data-vmode]").forEach(b => b.classList.toggle("active", b.dataset.vmode === "v-split"));
+      populateSideSelects("top"); populateSideSelects("base");
+      buildSideLayers("top"); buildSideLayers("base");
+    }
+
+    // 스와이프 드래그
+    let dragging = false;
+    function onSwipe(x, y) {
+      if (!dragging) return;
+      splitRatio = currentViewMode === "v-split" ? Math.max(0.05, Math.min(0.95, x / window.innerWidth)) : Math.max(0.05, Math.min(0.95, y / window.innerHeight));
+      updateUIState();
+    }
+    ["swipe-line-v", "swipe-line-h"].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("mousedown", e => { dragging = true; e.preventDefault(); });
+      el.addEventListener("touchstart", e => { dragging = true; e.preventDefault(); }, { passive: false });
     });
-    window.addEventListener("mousemove", e => onSwipeMove(e.clientX, e.clientY));
-    window.addEventListener("touchmove", e => {
-      if (isDraggingSwipe && e.touches.length > 0) {
-        onSwipeMove(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: false });
-    window.addEventListener("mouseup", () => { isDraggingSwipe = false; });
-    window.addEventListener("touchend", () => { isDraggingSwipe = false; });
+    window.addEventListener("mousemove", e => onSwipe(e.clientX, e.clientY));
+    window.addEventListener("touchmove", e => { if (dragging && e.touches.length) onSwipe(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    window.addEventListener("touchend", () => { dragging = false; });
 
-    // 8. 실시간 축척 · 좌표 · 픽셀 고도(Z) / 변화량(ΔZ) 인스펙터
-    const scaleRatioEl = document.getElementById("scale-ratio");
-    const coordEl = document.getElementById("coord-readout");
-    const valDiv = document.getElementById("val-div");
-    const valWrap = document.getElementById("val-wrap");
-    const valLabel = document.getElementById("val-label");
-    const valReadout = document.getElementById("val-readout");
-
-    function updateScaleDisplay() {
+    // 실시간 축척 + 좌표 + 픽셀 수치 인스펙터
+    function updateScale() {
       const res = sharedView.getResolution();
-      if (!res) return;
-      const scale = Math.round(res * 96 / 0.0254);
-      scaleRatioEl.innerText = `1:${scale.toLocaleString()}`;
+      if (res) document.getElementById("scale-ratio").innerText = `1:${Math.round(res * 96 / 0.0254).toLocaleString()}`;
     }
-    sharedView.on("change:resolution", updateScaleDisplay);
-    updateScaleDisplay();
+    sharedView.on("change:resolution", updateScale); updateScale();
 
-    let hoverRaf = false;
+    let raf = false;
     mapBase.on("pointermove", evt => {
-      if (hoverRaf || evt.dragging) return;
-      hoverRaf = true;
+      if (raf || evt.dragging) return;
+      raf = true;
       requestAnimationFrame(() => {
-        hoverRaf = false;
-        const [easting, northing] = evt.coordinate;
-        coordEl.innerText = `${easting.toFixed(1)} E, ${northing.toFixed(1)} N`;
+        raf = false;
+        document.getElementById("coord-readout").innerText = `${evt.coordinate[0].toFixed(1)} E, ${evt.coordinate[1].toFixed(1)} N`;
+        const px = evt.pixel;
+        let useTop = true;
+        if (currentViewMode === "v-split") useTop = (px[0] / window.innerWidth) <= splitRatio;
+        else if (currentViewMode === "h-split") useTop = (px[1] / window.innerHeight) <= splitRatio;
+        const st = useTop ? sideState.top : sideState.base;
 
-        if (currentLayerMode === "dem" || currentLayerMode === "dod") {
-          valDiv.style.display = "block";
-          valWrap.style.display = "flex";
-          const px = evt.pixel;
-          // 현재 커서가 스와이프의 상단(좌/상) 영역인지 하단(우/하) 영역인지 판별
-          let useTop = true;
-          if (currentViewMode === "v-split") {
-            useTop = (px[0] / window.innerWidth) <= splitRatio;
-          } else if (currentViewMode === "h-split") {
-            useTop = (px[1] / window.innerHeight) <= splitRatio;
-          }
-
-          if (currentLayerMode === "dem") {
-            valLabel.innerText = useTop ? `${topEpoch.slice(4,6)}/${topEpoch.slice(6,8)} 해발고도` : `${baseEpoch.slice(4,6)}/${baseEpoch.slice(6,8)} 해발고도`;
-            const targetLayer = useTop ? topDataLayer : baseDataLayer;
-            const d = targetLayer.getData(px);
-            if (d && d.length >= 2 && d[1] > 0 && d[0] > -500) {
-              valReadout.className = "ins-val emerald";
-              valReadout.innerText = `${d[0] >= 0 ? "+" : ""}${d[0].toFixed(2)} m`;
-            } else {
-              valReadout.className = "ins-val";
-              valReadout.innerText = "수역 / 자료없음";
-            }
-          } else {
-            valLabel.innerText = "고도 변화량 ΔZ";
-            const d = topDataLayer.getData(px);
-            if (d && d.length >= 2 && d[1] > 0 && d[0] > -500) {
-              const cm = d[0] * 100.0;
-              valReadout.className = cm >= 0 ? "ins-val" : "ins-val amber";
-              valReadout.innerText = `${cm >= 0 ? "+" : ""}${cm.toFixed(1)} cm (${d[0] >= 0 ? "+" : ""}${d[0].toFixed(3)} m)`;
-            } else {
-              valReadout.className = "ins-val";
-              valReadout.innerText = "수역 / 자료없음";
-            }
+        const valDiv = document.getElementById("val-div"), valWrap = document.getElementById("val-wrap");
+        const valLbl = document.getElementById("val-label"), valOut = document.getElementById("val-readout");
+        if (st.dataLayer) {
+          valDiv.style.display = "block"; valWrap.style.display = "flex";
+          const d = st.dataLayer.getData(px);
+          const ok = d && d.length >= 2 && d[1] > 0;
+          if (st.cat === "dem") {
+            valLbl.innerText = "해발고도";
+            valOut.innerText = (ok && d[0] > -500) ? `${d[0]>=0?"+":""}${d[0].toFixed(2)} m` : "수역/자료없음";
+          } else if (st.cat === "dod") {
+            valLbl.innerText = "고도변화 ΔZ";
+            valOut.innerText = (ok && d[0] > -500) ? `${d[0]>=0?"+":""}${(d[0]*100).toFixed(1)} cm` : "수역/자료없음";
+          } else if (st.cat === "ms_idx") {
+            valLbl.innerText = st.item;
+            valOut.innerText = (ok && d[0] > -32000) ? `${(d[0] / 10000).toFixed(4)}` : "촬영외";
           }
         } else {
-          valDiv.style.display = "none";
-          valWrap.style.display = "none";
+          valDiv.style.display = "none"; valWrap.style.display = "none";
         }
       });
     });
 
-    // 9. UI 초기화 및 이벤트 바인딩
-    const selTop = document.getElementById("sel-top-epoch");
-    const selBase = document.getElementById("sel-base-epoch");
-    EPOCHS.forEach(ep => {
-      const o1 = new Option(`${ep.date} · ${ep.short}`, ep.code);
-      const o2 = new Option(`${ep.date} · ${ep.short}`, ep.code);
-      selTop.add(o1);
-      selBase.add(o2);
-    });
-    selTop.value = topEpoch;
-    selBase.value = baseEpoch;
-
-    const selDod = document.getElementById("sel-dod-pair");
-    DOD_PAIRS.forEach(d => selDod.add(new Option(d.label, d.id)));
-    selDod.value = currentDodId;
-
-    selTop.addEventListener("change", () => { topEpoch = selTop.value; rebuildCogLayers(); });
-    selBase.addEventListener("change", () => { baseEpoch = selBase.value; rebuildCogLayers(); });
-    selDod.addEventListener("change", () => { currentDodId = selDod.value; rebuildCogLayers(); });
-
-    document.querySelectorAll("[data-lmode]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-lmode]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentLayerMode = btn.dataset.lmode;
-        rebuildCogLayers();
-      });
-    });
-
-    document.querySelectorAll("[data-vmode]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-vmode]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentViewMode = btn.dataset.vmode;
-        updateSplitUI();
-      });
-    });
-
-    document.querySelectorAll("[data-basemap]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-basemap]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentBasemap = btn.dataset.basemap;
-        satelliteLayer.setVisible(currentBasemap === "satellite");
-        osmLayer.setVisible(currentBasemap === "osm");
-      });
-    });
-
-    const opacitySlider = document.getElementById("opacity-slider");
-    const opacityVal = document.getElementById("opacity-val");
-    opacitySlider.addEventListener("input", () => {
-      const v = parseInt(opacitySlider.value, 10);
-      opacityVal.innerText = `${v}%`;
+    // 버튼 이벤트
+    document.querySelectorAll("[data-vmode]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-vmode]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); currentViewMode = b.dataset.vmode; updateUIState();
+    }));
+    document.querySelectorAll("[data-basemap]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-basemap]").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      satLayer.setVisible(b.dataset.basemap === "satellite");
+      osmLayer.setVisible(b.dataset.basemap === "osm");
+    }));
+    document.getElementById("opacity-slider").addEventListener("input", e => {
+      const v = parseInt(e.target.value, 10);
+      document.getElementById("opacity-val").innerText = `${v}%`;
       currentOpacity = v / 100.0;
-      baseHillshadeLayer.setOpacity(currentOpacity);
-      topHillshadeLayer.setOpacity(currentOpacity);
-      if (currentLayerMode === "dem") {
-        baseDataLayer.setOpacity(currentOpacity * 0.85);
-        topDataLayer.setOpacity(currentOpacity * 0.85);
-      } else if (currentLayerMode === "dod") {
-        topDataLayer.setOpacity(currentOpacity * 0.90);
-      }
+      ["top","base"].forEach(k => sideState[k].layers.forEach(l => l.setOpacity(currentOpacity)));
     });
-
-    const lodSlider = document.getElementById("lod-slider");
-    const lodVal = document.getElementById("lod-val");
-    lodSlider.addEventListener("input", () => {
-      const cm = parseInt(lodSlider.value, 10);
-      lodVal.innerText = `±${cm} cm`;
+    document.getElementById("lod-slider").addEventListener("input", e => {
+      const cm = parseInt(e.target.value, 10);
+      document.getElementById("lod-val").innerText = `±${cm} cm`;
       currentLodMeters = cm / 100.0;
-      if (currentLayerMode === "dod" && topDataLayer.updateStyleVariables) {
-        topDataLayer.updateStyleVariables({ lod: currentLodMeters });
-        updateLegend();
-      }
-    });
-
-    document.getElementById("btn-reset-view").addEventListener("click", () => {
-      sharedView.animate({
-        center: INITIAL_CENTER,
-        resolution: INITIAL_RESOLUTION,
-        duration: 450
+      ["top","base"].forEach(k => {
+        if (sideState[k].cat === "dod" && sideState[k].dataLayer && sideState[k].dataLayer.updateStyleVariables) {
+          sideState[k].dataLayer.updateStyleVariables({ lod: currentLodMeters });
+        }
       });
+      updateUIState();
     });
-
-    // 패널 접기/펼치기
-    const panel = document.getElementById("control-panel");
-    const btnToggle = document.getElementById("btn-toggle");
+    document.getElementById("btn-reset-view").addEventListener("click", () => {
+      sharedView.animate({ center: INITIAL_CENTER, resolution: INITIAL_RESOLUTION, duration: 450 });
+    });
     document.getElementById("panel-toggle-header").addEventListener("click", () => {
-      panel.classList.toggle("collapsed");
-      btnToggle.innerText = panel.classList.contains("collapsed") ? "▼" : "▲";
+      const p = document.getElementById("control-panel");
+      p.classList.toggle("collapsed");
+      document.getElementById("btn-toggle").innerText = p.classList.contains("collapsed") ? "▼" : "▲";
     });
 
-    // 300-DPI 갤러리 모달
-    const galleryModal = document.getElementById("gallery-modal");
-    const galleryGrid = document.getElementById("gallery-grid");
-    FIGURES.forEach(fig => {
-      const card = document.createElement("div");
-      card.className = "fig-card";
-      card.innerHTML =
-        `<img src="./figures/${fig.file}" alt="${fig.title}" loading="lazy" onclick="window.open('./figures/${fig.file}', '_blank')" />` +
-        `<div class="fig-foot">` +
-          `<span class="fig-name" title="${fig.title}">${fig.title}</span>` +
-          `<a class="fig-dl" href="./figures/${fig.file}" download>📥 PNG 저장</a>` +
-        `</div>`;
-      galleryGrid.appendChild(card);
-    });
-    document.getElementById("btn-open-gallery").addEventListener("click", () => galleryModal.classList.add("open"));
-    document.getElementById("btn-close-gallery").addEventListener("click", () => galleryModal.classList.remove("open"));
-    galleryModal.addEventListener("click", e => { if (e.target === galleryModal) galleryModal.classList.remove("open"); });
+    // 갤러리 모달
+    const gModal = document.getElementById("gallery-modal");
+    function renderGallery(group) {
+      const grid = document.getElementById("gallery-grid");
+      grid.innerHTML = "";
+      FIGURES.filter(f => group === "all" || f.group === group).forEach(f => {
+        const card = document.createElement("div");
+        card.className = "fig-card";
+        card.innerHTML = `<img src="${f.path}" alt="${f.title}" loading="lazy" onclick="window.open('${f.path}','_blank')" />` +
+          `<div class="fig-foot"><span class="fig-name" title="${f.title}">${f.title}</span><a class="fig-dl" href="${f.path}" download>📥 PNG</a></div>`;
+        grid.appendChild(card);
+      });
+    }
+    function filterGallery(g, btn) {
+      document.querySelectorAll(".modal-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); renderGallery(g);
+    }
+    renderGallery("all");
+    document.getElementById("btn-open-gallery").addEventListener("click", () => gModal.classList.add("open"));
+    document.getElementById("btn-close-gallery").addEventListener("click", () => gModal.classList.remove("open"));
+    gModal.addEventListener("click", e => { if (e.target === gModal) gModal.classList.remove("open"); });
 
-    // 초기 렌더링 완료 감지 및 안전 로더 해제
-    updateSplitUI();
-    mapBase.once("rendercomplete", () => {
-      document.getElementById("loader").style.display = "none";
-    });
-    setTimeout(() => {
-      document.getElementById("loader").style.display = "none";
-    }, 3500);
+    // 초기 실행
+    populateSideSelects("top"); populateSideSelects("base");
+    buildSideLayers("top"); buildSideLayers("base");
+    mapBase.once("rendercomplete", () => { document.getElementById("loader").style.display = "none"; });
+    setTimeout(() => { document.getElementById("loader").style.display = "none"; }, 4000);
   </script>
 </body>
 </html>

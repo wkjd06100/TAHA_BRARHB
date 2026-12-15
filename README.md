@@ -1,44 +1,17 @@
-# 태안해안국립공원 바람아래해변(BRARHB) 2026 시계열 0.5m COG 지형 뷰어 & 무수역 사구 변화 보고서
+# 태안해안국립공원 바람아래해변(BRARHB) 2026 시계열 0.5m 라이다 · 12.5cm 15밴드 다분광 통합 뷰어 & 보고서
 
-2026년 1월·3월·7월(2일/3일)·11월 총 5개 시기에 Zenmuse L2 항공 라이다로 수집·정렬(`KGD2002 / EPSG:32652 + KNGeoid24 해발고도`)한 태안해안국립공원 바람아래해변 지형 분석 결과 공유 페이지입니다.
+2026년 1월·3월·7월(2일/3일)·11월 5개 시기 Zenmuse L2 항공 라이다(`KGD2002 / EPSG:32652 + KNGeoid24 해발고도`)와 11월 26일 MicaSense RedEdge-P/Green/Blue 15밴드 협대역 다분광 정사영상(`444 ~ 842 nm`) 및 9종 분광지수를 융합한 통합 공유 페이지입니다.
 
 ## 바로가기 (GitHub Pages)
 
-- **🗺️ 0.5m 초정밀 COG 듀얼 스와이프 지도 뷰어**: https://wkjd06100.github.io/TAHA_BRARHB/
-- **📊 무수역 해안 사구 변화 정량 분석 보고서 (PPT 이미지/CSV 저장 내장)**: https://wkjd06100.github.io/TAHA_BRARHB/report.html
-- **📄 구획별 침식·퇴적 부피 요약표 (CSV)**: [data/coastal_dune_volume_summary.csv](./data/coastal_dune_volume_summary.csv)
+- **🗺️ 초정밀 COG 통합 듀얼 스와이프 지도 뷰어 (라이다 0.5m ↔ 다분광 12.5cm/20cm)**: https://wkjd06100.github.io/TAHA_BRARHB/
+- **📊 5개 시기 무수역 해안 사구 지형 변화 보고서 (PPT 저장 내장)**: https://wkjd06100.github.io/TAHA_BRARHB/report.html
+- **🌿 11월 26일 15밴드 다분광 · 라이다 생태지형 융합 분석 보고서 (클릭 분광기 · PPT 저장 내장)**: https://wkjd06100.github.io/TAHA_BRARHB/ms_report.html
+- **📄 정량 통계 CSV**: [사구 침식·퇴적 부피 요약](./data/coastal_dune_volume_summary.csv) / [6대 해안 피복 다분광 통계](./data/ms_class_summary.csv)
 
-## 주요 기능
+## 주요 탑재 데이터
 
-1. **0.5m 원본 해상도 COG 실시간 스트리밍 (`index.html`)**: OpenLayers 8.2 WebGLTile + `geotiff.js` 기반으로 필요한 영역·줌 타일만 HTTP Range Request로 즉시 로드합니다.
-2. **5개 시기 자유 조합 스와이프 비교**: 단독 보기 / 좌우 분할 / 상하 분할을 지원하며, `DEM 음영기복도` · `DSM 음영기복도` · `무수역 DEM 해발고도` · `무수역 지형 변화탐지(DoD)` 레이어를 실시간 전환할 수 있습니다.
-3. **조석 수역(물) 100% 배제 (무수역 비교)**: 3월 만조(`+2.61 m`)부터 11월 대간조(`-1.98 m`)까지 시기별 조위 차이와 수면 TIN 허상을 물리적으로 제거하여 순수 노출 사구·해빈만 정확히 비교합니다.
-4. **발표자료(PPT) 원클릭 내보내기 (`report.html`)**: 모든 변화탐지도·횡단면·부피 그래프를 `2400 px` 고해상도 PNG(흰색/다크 배경) 및 CSV로 즉시 저장할 수 있습니다.
-
-## 탑재된 웹 최적화 0.5m COG 목록
-
-| 파일명 | 용량 (MB) | 자료형 | 오버뷰 | 좌표계 |
-| :--- | :---: | :---: | :---: | :---: |
-| `dem_dry_20260121.tif` | 11.78 | `float32` | `[2,4,8,16]` | `EPSG:32652` |
-| `hillshade_dem_20260121.tif` | 2.41 | `uint8` | `[2,4,8,16]` | `EPSG:32652` |
-| `hillshade_dsm_20260121.tif` | 2.56 | `uint8` | `[2,4,8,16]` | `EPSG:32652` |
-| `dem_dry_20260319.tif` | 3.50 | `float32` | `[2,4,8,16]` | `EPSG:32652` |
-| `hillshade_dem_20260319.tif` | 0.91 | `uint8` | `[2,4,8,16]` | `EPSG:32652` |
-| `hillshade_dsm_20260319.tif` | 1.07 | `uint8` | `[2,4,8,16]` | `EPSG:32652` |
-| `dem_dry_20260702.tif` | 7.61 | `float32` | `[2,4,8,16]` | `EPSG:32652` |
-| `hillshade_dem_20260702.tif` | 1.76 | `uint8` | `[2,4,8,16]` | `EPSG:32652` |
-| `hillshade_dsm_20260702.tif` | 1.90 | `uint8` | `[2,4,8,16]` | `EPSG:32652` |
-| `dem_dry_20260703.tif` | 13.99 | `float32` | `[2,4,8,16]` | `EPSG:32652` |
-| `hillshade_dem_20260703.tif` | 2.95 | `uint8` | `[2,4,8,16]` | `EPSG:32652` |
-| `hillshade_dsm_20260703.tif` | 3.15 | `uint8` | `[2,4,8,16]` | `EPSG:32652` |
-| `dem_dry_20261126.tif` | 17.24 | `float32` | `[2,4,8,16]` | `EPSG:32652` |
-| `hillshade_dem_20261126.tif` | 3.53 | `uint8` | `[2,4,8,16]` | `EPSG:32652` |
-| `hillshade_dsm_20261126.tif` | 3.85 | `uint8` | `[2,4,8,16]` | `EPSG:32652` |
-| `dod_20260121_20261126.tif` | 14.05 | `float32` | `[2,4,8,16]` | `EPSG:32652` |
-| `dod_20260121_20260319.tif` | 4.51 | `float32` | `[2,4,8,16]` | `EPSG:32652` |
-| `dod_20260121_20260703.tif` | 12.32 | `float32` | `[2,4,8,16]` | `EPSG:32652` |
-| `dod_20260319_20260703.tif` | 3.43 | `float32` | `[2,4,8,16]` | `EPSG:32652` |
-| `dod_20260703_20261126.tif` | 15.85 | `float32` | `[2,4,8,16]` | `EPSG:32652` |
-
-- **총 패키지 용량**: 약 `168.22 MB` (생성 시각: `2026-12-15 09:28:10`)
-- **좌표계 및 표고 기준**: `KGD2002 / UTM Zone 52N (EPSG:32652)` + `KNGeoid24` 해발고도(`EPSG:5193`)
+1. **0.50 m 라이다 무수역 COG 20종 (`cog/`)**: 5개 시기 DEM 음영·DSM 음영·무수역 DEM 해발고도 + 5개 핵심 기간 무수역 DoD 변화탐지도 (`168 MB`).
+2. **12.5 cm 다분광 합성 COG 3종 (`cog_ms/`)**: `자연색 RGB (668-560-475 nm)`, `근적외선 위색상 CIR (842-668-560 nm)`, `적색경계·연안 합성 (740-705-502 nm)` (`217 MB`).
+3. **20 cm 분광지수 9종 COG (`cog_ms/`)**: `NDVI`, `OSAVI`, `NDRE`, `CI_REDEDGE`, `GNDVI`, `PRI`, `NDWI`, `NDCI`, `COASTAL_TURBIDITY` (`int16` 0.0001 정밀도, `192 MB`).
+4. **발표용 300-DPI 정적 도면 20장**: 라이다 지형 11장(`figures/`) + 다분광·생태지형 융합 9장(`figures_ms/`).
