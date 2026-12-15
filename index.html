@@ -262,10 +262,10 @@
         <button class="btn-nav btn-nav-gallery" id="btn-open-gallery" type="button">🖼️ 300-DPI 발표용 고해상도 도면 갤러리 (총 20장)</button>
       </div>
 
-      <div class="section-label"><span>추천 교차 비교 프리셋</span></div>
+      <div class="section-label"><span>추천 비교 프리셋</span></div>
       <div class="grid-3">
-        <button class="btn-preset-chip" type="button" onclick="applyPreset('ms_vs_lidar')">🌿 RGB ↔ 음영</button>
-        <button class="btn-preset-chip" type="button" onclick="applyPreset('osavi_vs_dod')">📈 식생 ↔ DoD</button>
+        <button class="btn-preset-chip" type="button" onclick="applyPreset('rgb_vs_cir')">🌿 RGB ↔ CIR</button>
+        <button class="btn-preset-chip" type="button" onclick="applyPreset('osavi_vs_rgb')">🌱 OSAVI ↔ RGB</button>
         <button class="btn-preset-chip" type="button" onclick="applyPreset('jan_vs_nov')">⏳ 1월 ↔ 11월</button>
       </div>
 
@@ -411,9 +411,9 @@
       { group: "ms", path: "./figures_ms/04_MS_Vegetation_Indices_4Panel_300dpi.png", title: "[다분광] 사구 식생·엽록소 지수 4종" },
       { group: "ms", path: "./figures_ms/05_MS_Coastal_Stress_Water_4Panel_300dpi.png", title: "[다분광] PRI·NDWI·NDCI·탁도 4종" },
       { group: "ms", path: "./figures_ms/06_MS_15Band_Spectral_Signatures_300dpi.png", title: "[다분광] 6대 피복 15파장 분광 스펙트럼" },
-      { group: "ms", path: "./figures_ms/07_MS_LiDAR_Dune_EcoGeomorph_Coupling_300dpi.png", title: "[융합] 사구식생(OSAVI) × 연간 퇴적량" },
-      { group: "ms", path: "./figures_ms/08_MS_Coastal_Transects_Z_vs_Indices_300dpi.png", title: "[융합] 표준측선 지형(Z) × 분광지수" },
-      { group: "ms", path: "./figures_ms/09_MS_LandCover_6Class_Map_300dpi.png", title: "[융합] 6대 해안 생태-지형 피복도" },
+      { group: "ms", path: "./figures_ms/07_MS_9Indices_Statistics_and_RedEdge_Analysis_300dpi.png", title: "[다분광] 식생지수 모래배경 보정·조위고도 분포" },
+      { group: "ms", path: "./figures_ms/08_MS_Coastal_Transects_Z_vs_Indices_300dpi.png", title: "[다분광] 표준측선 당일 표고(Z)별 분광지수" },
+      { group: "ms", path: "./figures_ms/09_MS_LandCover_6Class_Map_300dpi.png", title: "[다분광] 2026-11-26 6대 해안 피복 현황도" },
       { group: "lidar", path: "./figures/02_DoD_WaterFree_20260121_vs_20261126_300dpi.png", title: "[라이다] 연간 무수역 DoD (1월→11월)" },
       { group: "lidar", path: "./figures/03_Coastal_Dune_Profiles_AllEpochs_300dpi.png", title: "[라이다] 5개 시기 사구 횡단면 종합" },
       { group: "lidar", path: "./figures/02_DoD_WaterFree_20260121_vs_20260703_300dpi.png", title: "[라이다] 상반기 DoD (1월→7월3일)" },
@@ -644,12 +644,12 @@
     }
 
     function applyPreset(name) {
-      if (name === "ms_vs_lidar") {
+      if (name === "rgb_vs_cir") {
         sideState.top.cat = "ms_comp"; sideState.top.item = "truecolor";
-        sideState.base.cat = "hs_dem"; sideState.base.item = "20261126";
-      } else if (name === "osavi_vs_dod") {
+        sideState.base.cat = "ms_comp"; sideState.base.item = "cir";
+      } else if (name === "osavi_vs_rgb") {
         sideState.top.cat = "ms_idx"; sideState.top.item = "OSAVI";
-        sideState.base.cat = "dod";   sideState.base.item = "20260121_20261126";
+        sideState.base.cat = "ms_comp"; sideState.base.item = "truecolor";
       } else if (name === "jan_vs_nov") {
         sideState.top.cat = "hs_dem"; sideState.top.item = "20260121";
         sideState.base.cat = "hs_dem"; sideState.base.item = "20261126";
